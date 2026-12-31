@@ -25,8 +25,8 @@ import { permissionGroupRows, replaceEditablePermissions } from './permissionSel
 export interface SubuserSummary {
     readonly uuid: string;
     readonly email: string;
-    /** The user's avatar. */
-    readonly image: string;
+    /** The user's avatar; null draws the generated pattern. */
+    readonly avatar: string | null;
     readonly twoFactor: boolean;
     readonly permissions: readonly string[];
     /** Granted permissions besides connecting to the console. */
@@ -124,7 +124,7 @@ declare module '../registry' {
 const subuserSummary = ({ attributes }: Subuser, viewer: string): SubuserSummary => ({
     uuid: attributes.uuid,
     email: attributes.email,
-    image: attributes.image,
+    avatar: attributes.avatar,
     twoFactor: attributes['2fa_enabled'],
     permissions: attributes.permissions,
     permissionCount: attributes.permissions.filter((permission) => permission !== 'websocket.connect').length,
@@ -300,7 +300,7 @@ const noop = () => {};
 const viewer: SubuserSummary = {
     uuid: '11111111-1111-4111-8111-111111111111',
     email: 'alex@example.test',
-    image: 'https://www.gravatar.com/avatar/00000000000000000000000000000000',
+    avatar: null,
     twoFactor: true,
     permissions: ['websocket.connect', 'control.console', 'control.start', 'control.stop', 'control.restart'],
     permissionCount: 4,
@@ -311,7 +311,7 @@ const subuserFixtures: readonly SubuserSummary[] = [
     {
         uuid: '22222222-2222-4222-8222-222222222222',
         email: 'sam@example.test',
-        image: 'https://www.gravatar.com/avatar/11111111111111111111111111111111',
+        avatar: null,
         twoFactor: false,
         permissions: ['websocket.connect', 'control.console', 'backup.read', 'backup.create'],
         permissionCount: 3,
@@ -320,7 +320,7 @@ const subuserFixtures: readonly SubuserSummary[] = [
     {
         uuid: '33333333-3333-4333-8333-333333333333',
         email: 'jordan@example.test',
-        image: 'https://www.gravatar.com/avatar/22222222222222222222222222222222',
+        avatar: null,
         twoFactor: true,
         permissions: ['websocket.connect', 'user.read', 'user.create', 'user.update', 'user.delete'],
         permissionCount: 4,

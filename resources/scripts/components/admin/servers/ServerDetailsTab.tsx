@@ -15,6 +15,7 @@ import TitledGreyBox from '@/components/elements/TitledGreyBox';
 import { ServerError } from '@/components/elements/ScreenBlock';
 import { relationshipAttributes } from '@/api/relationships';
 import { useDebouncedValue } from '@/plugins/useDebouncedValue';
+import { Avatar } from '@/sdk';
 import type { SelectOption } from '@/components/ui/Select';
 
 interface Props {
@@ -25,13 +26,15 @@ type OwnerOption = {
     id: number;
     email: string;
     name: string;
-    image: string;
+    uuid: string;
+    avatar: string | null;
 };
 
 interface OwnerUser {
     id: number;
     email: string;
-    image: string;
+    uuid: string;
+    avatar: string | null;
     first_name: string;
     last_name: string;
     username: string;
@@ -41,7 +44,8 @@ const ownerOption = (user: OwnerUser): OwnerOption => ({
     id: user.id,
     email: user.email,
     name: [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username,
-    image: user.image,
+    uuid: user.uuid,
+    avatar: user.avatar,
 });
 
 const ownerSelectOption = (user: OwnerOption): SelectOption => ({
@@ -49,11 +53,9 @@ const ownerSelectOption = (user: OwnerOption): SelectOption => ({
     textLabel: `${user.name} (${user.email})`,
     label: (
         <span className='flex min-w-0 items-center gap-3'>
-            <img
-                className='h-8 w-8 shrink-0 rounded-full border border-border bg-background'
-                src={`${user.image}?s=100`}
-                alt=''
-            />
+            <div className='h-8 w-8 shrink-0'>
+                <Avatar name={user.uuid} image={user.avatar} size='100%' />
+            </div>
             <span className='min-w-0'>
                 <span className='block truncate'>{user.name}</span>
                 <span className='block truncate text-xs text-muted-foreground'>{user.email}</span>

@@ -17,6 +17,7 @@ import {
     RowActions,
     SpinnerOverlay,
     Table,
+    Avatar,
     type SubuserListModel,
     type SubuserSummary,
     type TableColumn,
@@ -71,11 +72,9 @@ function columns(model: SubuserListModel): TableColumn<SubuserSummary>[] {
             sortValue: (subuser) => subuser.email,
             cell: (subuser) => (
                 <div className='flex min-w-44 items-center gap-3'>
-                    <img
-                        className='hidden h-8 w-8 rounded-full border border-border md:block'
-                        src={`${subuser.image}?s=96`}
-                        alt=''
-                    />
+                    <div className='hidden h-8 w-8 shrink-0 md:block'>
+                        <Avatar name={subuser.uuid} image={subuser.avatar} size='100%' />
+                    </div>
                     <span className='truncate font-medium'>{subuser.email}</span>
                 </div>
             ),

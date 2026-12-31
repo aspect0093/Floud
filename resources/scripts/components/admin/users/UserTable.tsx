@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { LockOpen, Star, UserLock } from 'lucide-react';
 import { deleteAdminUserInput, type AdminUser, useDeleteAdminUser } from '@/api/admin/users/queries';
 import Button from '@/components/elements/Button';
+import Avatar from '@/components/Avatar';
 import { Dialog } from '@/components/elements/dialog';
 import Icon from '@/components/elements/Icon';
 import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
@@ -88,11 +89,9 @@ const UserIdentityCell = ({ user }: { user: AdminUser }) => {
 
     return (
         <div className='flex w-0 min-w-full items-center gap-3'>
-            <img
-                className='hidden h-9 w-9 shrink-0 rounded-full border border-border bg-background sm:block'
-                src={`${attributes.image}?s=100`}
-                alt={`${attributes.email} avatar`}
-            />
+            <div className='hidden h-9 w-9 shrink-0 sm:block'>
+                <Avatar name={attributes.uuid} image={attributes.avatar} size='100%' />
+            </div>
             <div className='min-w-0'>
                 {attributes.id === undefined ? (
                     <span className='block truncate font-medium' title={name}>
