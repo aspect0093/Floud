@@ -1,9 +1,5 @@
 use crate::{api::router, db::connect, state::AppState};
-use axum::{
-    extract::Host,
-    routing::get,
-    Router,
-};
+use axum::{extract::Host, routing::get, Router};
 use std::net::SocketAddr;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 

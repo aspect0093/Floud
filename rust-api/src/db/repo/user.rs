@@ -76,7 +76,9 @@ impl UserRepository for SqlUserRepository {
     }
 
     async fn update_password(&self, id: &str, hash: &str) -> AppResult<()> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid user id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid user id".into()))?;
         sqlx::query("UPDATE users SET password = ? WHERE id = ?")
             .bind(hash)
             .bind(id)
@@ -105,13 +107,21 @@ fn row_to_user(row: &sqlx::any::AnyRow) -> User {
             .ok()
             .and_then(|s| Uuid::parse_str(&s).ok())
             .unwrap_or(Uuid::nil()),
-        external_id: row.try_get::<Option<String>, _>("external_id").ok().flatten(),
+        external_id: row
+            .try_get::<Option<String>, _>("external_id")
+            .ok()
+            .flatten(),
         username: row.try_get::<String, _>("username").unwrap_or_default(),
         email: row.try_get::<String, _>("email").unwrap_or_default(),
-        name_first: row.try_get::<Option<String>, _>("name_first").ok().flatten(),
+        name_first: row
+            .try_get::<Option<String>, _>("name_first")
+            .ok()
+            .flatten(),
         name_last: row.try_get::<Option<String>, _>("name_last").ok().flatten(),
         password: row.try_get::<Option<String>, _>("password").ok().flatten(),
-        language: row.try_get::<String, _>("language").unwrap_or_else(|_| "en".into()),
+        language: row
+            .try_get::<String, _>("language")
+            .unwrap_or_else(|_| "en".into()),
         use_totp: row.try_get::<bool, _>("use_totp").unwrap_or(false),
         root_admin: row.try_get::<bool, _>("root_admin").unwrap_or(false),
         created_at: row

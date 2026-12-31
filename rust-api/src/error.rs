@@ -73,4 +73,10 @@ impl From<AppError> for axum::response::Response {
     }
 }
 
+impl axum::response::IntoResponse for AppError {
+    fn into_response(self) -> axum::response::Response {
+        self.into() // uses From<AppError> for Response above
+    }
+}
+
 pub type AppResult<T> = Result<T, AppError>;

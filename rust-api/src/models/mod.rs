@@ -135,7 +135,11 @@ impl From<&User> for UserResource {
             uuid: u.uuid.to_string(),
             username: u.username.clone(),
             email: u.email.clone(),
-            name: u.name_first.as_ref().zip(u.name_last.as_ref()).map(|(f, l)| format!("{} {}", f, l)),
+            name: u
+                .name_first
+                .as_ref()
+                .zip(u.name_last.as_ref())
+                .map(|(f, l)| format!("{} {}", f, l)),
             language: u.language.clone(),
             root_admin: u.root_admin,
             created_at: u.created_at.clone(),

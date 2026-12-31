@@ -17,20 +17,23 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/login", post(auth::login))
         .route("/auth/register", post(auth::register))
         .route("/auth/me", get(auth::me))
-
         // ---- Client account ----
         .route("/client/account", get(account::index))
         .route("/client/account/permissions", get(account::permissions))
         .route("/client/servers", get(account::servers))
-
         // ---- Client server resources (/api/client/servers/{server}) ----
         .route("/client/servers/:server", get(servers::view))
         .route("/client/servers/:server/power", post(servers::power))
         .route("/client/servers/:server/command", post(servers::command))
-
         // ---- Application server resources (/api/application/servers) ----
-        .route("/application/servers", get(servers::index_not_impl).post(servers::create))
-        .route("/application/servers/:id", get(servers::view).delete(servers::delete));
+        .route(
+            "/application/servers",
+            get(servers::index_not_impl).post(servers::create),
+        )
+        .route(
+            "/application/servers/:id",
+            get(servers::view).delete(servers::delete),
+        );
 
     // Protected routes require a valid JWT (mirrors `auth:sanctum` / Sanctum guard).
     let protected = api.route_layer(middleware::from_fn(auth_middleware));

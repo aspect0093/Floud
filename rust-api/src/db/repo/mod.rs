@@ -1,5 +1,5 @@
 use crate::error::AppResult;
-use crate::models::{ApiKey, NewApiKey, NewUser, NewServer, Server, User};
+use crate::models::{ApiKey, NewApiKey, NewServer, NewUser, Server, User};
 
 pub mod cache;
 pub mod mongo_server;
@@ -39,7 +39,12 @@ pub trait ApiKeyRepository: Send + Sync {
 /// Redis-backed cache. Mirrors the panel's use of Redis for sessions/cache/rate limiting.
 pub trait CacheRepository: Send + Sync {
     async fn get_json<T: serde::de::DeserializeOwned>(&self, key: &str) -> AppResult<Option<T>>;
-    async fn set_json<T: serde::Serialize>(&self, key: &str, value: &T, ttl_seconds: u64) -> AppResult<()>;
+    async fn set_json<T: serde::Serialize>(
+        &self,
+        key: &str,
+        value: &T,
+        ttl_seconds: u64,
+    ) -> AppResult<()>;
     async fn del(&self, key: &str) -> AppResult<()>;
     async fn incr(&self, key: &str) -> AppResult<u64>;
     async fn expire(&self, key: &str, ttl_seconds: u64) -> AppResult<()>;

@@ -41,14 +41,12 @@ impl Config {
             database_url: env::var("DATABASE_URL").unwrap_or_else(|_| {
                 "postgres://pterodactyl:password@127.0.0.1:3306/pterodactyl".into()
             }),
-            mongodb_uri: env::var("MONGODB_URI").unwrap_or_else(|_| {
-                "mongodb://127.0.0.1:27017".into()
-            }),
+            mongodb_uri: env::var("MONGODB_URI")
+                .unwrap_or_else(|_| "mongodb://127.0.0.1:27017".into()),
             mongodb_database: env::var("MONGODB_DATABASE").unwrap_or_else(|_| "pterodactyl".into()),
             redis_uri: env::var("REDIS_URI").unwrap_or_else(|_| "redis://127.0.0.1:6379".into()),
-            jwt_secret: env::var("JWT_SECRET").unwrap_or_else(|_| {
-                "change-me-in-production-use-a-strong-secret".into()
-            }),
+            jwt_secret: env::var("JWT_SECRET")
+                .unwrap_or_else(|_| "change-me-in-production-use-a-strong-secret".into()),
             jwt_access_ttl_seconds: env::var("JWT_ACCESS_TTL_SECONDS")
                 .unwrap_or_else(|_| "3600".into())
                 .parse()

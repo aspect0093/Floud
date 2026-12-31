@@ -18,7 +18,9 @@ impl SqlServerRepository {
 #[async_trait::async_trait]
 impl ServerRepository for SqlServerRepository {
     async fn find_by_id(&self, id: &str) -> AppResult<Option<Server>> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid server id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid server id".into()))?;
         let row = sqlx::query(
             "SELECT id, uuid, uuid_short, external_id, owner_id, node_id, allocation_id, egg_id, name, description, status, memory, swap, disk, io, cpu, threads, oom_disabled, skip_scripts, startup, image, database_limit, allocation_limit, backup_limit, is_suspended, created_at, updated_at FROM servers WHERE id = ?",
         )
@@ -41,7 +43,9 @@ impl ServerRepository for SqlServerRepository {
     }
 
     async fn find_by_owner(&self, owner_id: &str) -> AppResult<Vec<Server>> {
-        let owner_id: i64 = owner_id.parse().map_err(|_| AppError::Validation("invalid owner id".into()))?;
+        let owner_id: i64 = owner_id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid owner id".into()))?;
         let rows = sqlx::query(
             "SELECT id, uuid, uuid_short, external_id, owner_id, node_id, allocation_id, egg_id, name, description, status, memory, swap, disk, io, cpu, threads, oom_disabled, skip_scripts, startup, image, database_limit, allocation_limit, backup_limit, is_suspended, created_at, updated_at FROM servers WHERE owner_id = ? ORDER BY id DESC",
         )
@@ -88,7 +92,9 @@ impl ServerRepository for SqlServerRepository {
     }
 
     async fn update_status(&self, id: &str, status: &str) -> AppResult<()> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid server id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid server id".into()))?;
         sqlx::query("UPDATE servers SET status = ? WHERE id = ?")
             .bind(status)
             .bind(id)
@@ -99,7 +105,9 @@ impl ServerRepository for SqlServerRepository {
     }
 
     async fn delete(&self, id: &str) -> AppResult<()> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid server id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid server id".into()))?;
         sqlx::query("DELETE FROM servers WHERE id = ?")
             .bind(id)
             .execute(&self.pool)
@@ -118,13 +126,22 @@ fn row_to_server(row: &sqlx::any::AnyRow) -> Server {
             .and_then(|s| Uuid::parse_str(&s).ok())
             .unwrap_or(Uuid::nil()),
         uuid_short: row.try_get::<String, _>("uuid_short").unwrap_or_default(),
-        external_id: row.try_get::<Option<String>, _>("external_id").ok().flatten(),
+        external_id: row
+            .try_get::<Option<String>, _>("external_id")
+            .ok()
+            .flatten(),
         owner_id: row.try_get::<i64, _>("owner_id").unwrap_or(0),
         node_id: row.try_get::<Option<i64>, _>("node_id").ok().flatten(),
-        allocation_id: row.try_get::<Option<i64>, _>("allocation_id").ok().flatten(),
+        allocation_id: row
+            .try_get::<Option<i64>, _>("allocation_id")
+            .ok()
+            .flatten(),
         egg_id: row.try_get::<Option<i64>, _>("egg_id").ok().flatten(),
         name: row.try_get::<String, _>("name").unwrap_or_default(),
-        description: row.try_get::<Option<String>, _>("description").ok().flatten(),
+        description: row
+            .try_get::<Option<String>, _>("description")
+            .ok()
+            .flatten(),
         status: row.try_get::<String, _>("status").unwrap_or_default(),
         memory: row.try_get::<i64, _>("memory").unwrap_or(0),
         swap: row.try_get::<i64, _>("swap").unwrap_or(0),
@@ -140,7 +157,13 @@ fn row_to_server(row: &sqlx::any::AnyRow) -> Server {
         allocation_limit: row.try_get::<i64, _>("allocation_limit").unwrap_or(0),
         backup_limit: row.try_get::<i64, _>("backup_limit").unwrap_or(0),
         is_suspended: row.try_get::<bool, _>("is_suspended").unwrap_or(false),
-        created_at: row.try_get::<Option<String>, _>("created_at").ok().flatten(),
-        updated_at: row.try_get::<Option<String>, _>("updated_at").ok().flatten(),
+        created_at: row
+            .try_get::<Option<String>, _>("created_at")
+            .ok()
+            .flatten(),
+        updated_at: row
+            .try_get::<Option<String>, _>("updated_at")
+            .ok()
+            .flatten(),
     }
 }

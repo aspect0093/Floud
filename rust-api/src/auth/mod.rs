@@ -17,7 +17,7 @@ use tracing::warn;
 /// Claims embedded in the JWT access token (mirrors Sanctum token/scopes).
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Claims {
-    pub sub: i64,        // user id
+    pub sub: i64, // user id
     pub username: String,
     pub root_admin: bool,
     pub exp: i64,
@@ -77,13 +77,14 @@ impl AuthService {
 
     /// Hash a plaintext password with bcrypt (mirrors Laravel `Hash::make`).
     pub fn hash_password(&self, password: &str) -> AppResult<String> {
-        bcrypt::hash(password, bcrypt::DEFAULT_COST)
+        bcrypt::hash(password, self.config.bcrypt_cost)
             .map_err(|e| AppError::Internal(format!("bcrypt hash: {e}")))
     }
 
     /// Verify a plaintext password against a bcrypt hash.
     pub fn verify_password(&self, password: &str, hash: &str) -> AppResult<bool> {
-        Ok(bcrypt::verify(password, hash).map_err(|e| AppError::Internal(format!("bcrypt verify: {e}"))?))
+        Ok(bcrypt::verify(password, hash)
+            .map_err(|e| AppError::Internal(format!("bcrypt verify: {e}"))?))
     }
 }
 
@@ -98,7 +99,11 @@ pub fn bearer_token(headers: &HeaderMap) -> Option<String> {
 
 /// Auth middleware: resolves the authenticated user from a JWT and injects it into
 /// request extensions. Mirrors the panel's `Authenticate` + Sanctum guard.
-pub async fn auth_middleware(State(state): State<AppState>, mut request: Request, next: Next) -> Result<Response, AppError> {
+pub async fn auth_middleware(
+    State(state): State<AppState>,
+    mut request: Request,
+    next: Next,
+) -> Result<Response, AppError> {
     let token = bearer_token(request.headers())
         .ok_or_else(|| AppError::Unauthorized("missing bearer token".into()))?;
     let auth = AuthService::new(state.config.clone());
@@ -111,14 +116,21 @@ pub async fn auth_middleware(State(state): State<AppState>, mut request: Request
                 Some(pool) => Box::new(crate::db::repo::user::SqlUserRepository::new(pool.clone())),
                 None => return Err(AppError::Database("sql pool not configured".into())),
             };
-            repo.find_by_id(&claims.sub.to_string()).await?.ok_or_else(|| AppError::Unauthorized("user not found".into()))?
+            repo.find_by_id(&claims.sub.to_string())
+                .await?
+                .ok_or_else(|| AppError::Unauthorized("user not found".into()))?
         }
         crate::state::DbDriver::Mongo => {
             let repo = crate::db::repo::mongo_user::MongoUserRepository::new(
-                state.mongo.clone().ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
+                state
+                    .mongo
+                    .clone()
+                    .ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
                 state.config.mongodb_database.clone(),
             );
-            repo.find_by_id(&claims.sub.to_string()).await?.ok_or_else(|| AppError::Unauthorized("user not found".into()))?
+            repo.find_by_id(&claims.sub.to_string())
+                .await?
+                .ok_or_else(|| AppError::Unauthorized("user not found".into()))?
         }
     };
 

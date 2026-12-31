@@ -29,7 +29,9 @@ impl MongoServerRepository {
 #[async_trait::async_trait]
 impl ServerRepository for MongoServerRepository {
     async fn find_by_id(&self, id: &str) -> AppResult<Option<Server>> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid server id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid server id".into()))?;
         self.find_one(doc! { "id": id }).await
     }
 
@@ -38,15 +40,25 @@ impl ServerRepository for MongoServerRepository {
     }
 
     async fn find_by_owner(&self, owner_id: &str) -> AppResult<Vec<Server>> {
-        let owner_id: i64 = owner_id.parse().map_err(|_| AppError::Validation("invalid owner id".into()))?;
+        let owner_id: i64 = owner_id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid owner id".into()))?;
         let mut cursor = self
             .collection()
             .find(doc! { "owner_id": owner_id }, None)
             .await
             .map_err(|e| AppError::MongoDb(e.to_string()))?;
         let mut out = Vec::new();
-        while cursor.advance().await.map_err(|e| AppError::MongoDb(e.to_string()))? {
-            out.push(document_to_server(cursor.deserialize_current().map_err(|e| AppError::MongoDb(e.to_string()))?));
+        while cursor
+            .advance()
+            .await
+            .map_err(|e| AppError::MongoDb(e.to_string()))?
+        {
+            out.push(document_to_server(
+                cursor
+                    .deserialize_current()
+                    .map_err(|e| AppError::MongoDb(e.to_string()))?,
+            ));
         }
         Ok(out)
     }
@@ -78,22 +90,36 @@ impl ServerRepository for MongoServerRepository {
             "backup_limit": input.backup_limit.unwrap_or(0),
             "is_suspended": false,
         };
-        self.collection().insert_one(doc, None).await.map_err(|e| AppError::MongoDb(e.to_string()))?;
-        self.find_by_uuid(&uuid).await?
+        self.collection()
+            .insert_one(doc, None)
+            .await
+            .map_err(|e| AppError::MongoDb(e.to_string()))?;
+        self.find_by_uuid(&uuid)
+            .await?
             .ok_or_else(|| AppError::MongoDb("server create failed to return document".into()))
     }
 
     async fn update_status(&self, id: &str, status: &str) -> AppResult<()> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid server id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid server id".into()))?;
         let filter = doc! { "id": id };
         let update = doc! { "$set": { "status": status } };
-        self.collection().update_one(filter, update, None).await.map_err(|e| AppError::MongoDb(e.to_string()))?;
+        self.collection()
+            .update_one(filter, update, None)
+            .await
+            .map_err(|e| AppError::MongoDb(e.to_string()))?;
         Ok(())
     }
 
     async fn delete(&self, id: &str) -> AppResult<()> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid server id".into()))?;
-        self.collection().delete_one(doc! { "id": id }, None).await.map_err(|e| AppError::MongoDb(e.to_string()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid server id".into()))?;
+        self.collection()
+            .delete_one(doc! { "id": id }, None)
+            .await
+            .map_err(|e| AppError::MongoDb(e.to_string()))?;
         Ok(())
     }
 }
@@ -111,7 +137,8 @@ impl MongoServerRepository {
 
 fn document_to_server(doc: &bson::Document) -> Server {
     let get_str = |doc: &bson::Document, k: &str| doc.get_str(k).unwrap_or("").to_string();
-    let get_opt_str = |doc: &bson::Document, k: &str| doc.get(k).and_then(|v| v.as_str()).map(|s| s.to_string());
+    let get_opt_str =
+        |doc: &bson::Document, k: &str| doc.get(k).and_then(|v| v.as_str()).map(|s| s.to_string());
     let get_i64 = |doc: &bson::Document, k: &str| doc.get_i64(k).unwrap_or(0);
     let get_bool = |doc: &bson::Document, k: &str| doc.get_bool(k).unwrap_or(false);
     let uuid = Uuid::parse_str(&get_str(doc, "uuid")).unwrap_or(Uuid::nil());

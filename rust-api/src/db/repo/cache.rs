@@ -23,12 +23,19 @@ impl CacheRepository for RedisCache {
             .await
             .map_err(|e| AppError::Redis(e.to_string()))?;
         match val {
-            Some(s) => serde_json::from_str(&s).map(Some).map_err(|e| AppError::Redis(e.to_string())),
+            Some(s) => serde_json::from_str(&s)
+                .map(Some)
+                .map_err(|e| AppError::Redis(e.to_string())),
             None => Ok(None),
         }
     }
 
-    async fn set_json<T: serde::Serialize>(&self, key: &str, value: &T, ttl_seconds: u64) -> AppResult<()> {
+    async fn set_json<T: serde::Serialize>(
+        &self,
+        key: &str,
+        value: &T,
+        ttl_seconds: u64,
+    ) -> AppResult<()> {
         let mut conn = self.conn.clone();
         let payload = serde_json::to_string(value).map_err(|e| AppError::Redis(e.to_string()))?;
         let _: () = redis::cmd("SETEX")
@@ -43,19 +50,32 @@ impl CacheRepository for RedisCache {
 
     async fn del(&self, key: &str) -> AppResult<()> {
         let mut conn = self.conn.clone();
-        let _: () = redis::cmd("DEL").arg(key).query_async(&mut conn).await.map_err(|e| AppError::Redis(e.to_string()))?;
+        let _: () = redis::cmd("DEL")
+            .arg(key)
+            .query_async(&mut conn)
+            .await
+            .map_err(|e| AppError::Redis(e.to_string()))?;
         Ok(())
     }
 
     async fn incr(&self, key: &str) -> AppResult<u64> {
         let mut conn = self.conn.clone();
-        let n: u64 = redis::cmd("INCR").arg(key).query_async(&mut conn).await.map_err(|e| AppError::Redis(e.to_string()))?;
+        let n: u64 = redis::cmd("INCR")
+            .arg(key)
+            .query_async(&mut conn)
+            .await
+            .map_err(|e| AppError::Redis(e.to_string()))?;
         Ok(n)
     }
 
     async fn expire(&self, key: &str, ttl_seconds: u64) -> AppResult<()> {
         let mut conn = self.conn.clone();
-        let _: () = redis::cmd("EXPIRE").arg(key).arg(ttl_seconds).query_async(&mut conn).await.map_err(|e| AppError::Redis(e.to_string()))?;
+        let _: () = redis::cmd("EXPIRE")
+            .arg(key)
+            .arg(ttl_seconds)
+            .query_async(&mut conn)
+            .await
+            .map_err(|e| AppError::Redis(e.to_string()))?;
         Ok(())
     }
 }

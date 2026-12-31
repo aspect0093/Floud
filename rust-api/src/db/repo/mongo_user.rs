@@ -29,7 +29,9 @@ impl MongoUserRepository {
 #[async_trait::async_trait]
 impl UserRepository for MongoUserRepository {
     async fn find_by_id(&self, id: &str) -> AppResult<Option<User>> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid user id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid user id".into()))?;
         let filter = doc! { "id": id };
         self.find_one(filter).await
     }
@@ -57,16 +59,25 @@ impl UserRepository for MongoUserRepository {
             "use_totp": false,
             "root_admin": input.root_admin.unwrap_or(false),
         };
-        self.collection().insert_one(doc, None).await.map_err(|e| AppError::MongoDb(e.to_string()))?;
-        self.find_by_uuid(&uuid).await?
+        self.collection()
+            .insert_one(doc, None)
+            .await
+            .map_err(|e| AppError::MongoDb(e.to_string()))?;
+        self.find_by_uuid(&uuid)
+            .await?
             .ok_or_else(|| AppError::MongoDb("user create failed to return document".into()))
     }
 
     async fn update_password(&self, id: &str, hash: &str) -> AppResult<()> {
-        let id: i64 = id.parse().map_err(|_| AppError::Validation("invalid user id".into()))?;
+        let id: i64 = id
+            .parse()
+            .map_err(|_| AppError::Validation("invalid user id".into()))?;
         let filter = doc! { "id": id };
         let update = doc! { "$set": { "password": hash } };
-        self.collection().update_one(filter, update, None).await.map_err(|e| AppError::MongoDb(e.to_string()))?;
+        self.collection()
+            .update_one(filter, update, None)
+            .await
+            .map_err(|e| AppError::MongoDb(e.to_string()))?;
         Ok(())
     }
 
@@ -92,9 +103,8 @@ impl MongoUserRepository {
 
 fn document_to_user(doc: &bson::Document) -> User {
     let get_str = |doc: &bson::Document, k: &str| doc.get_str(k).unwrap_or("").to_string();
-    let get_opt_str = |doc: &bson::Document, k: &str| {
-        doc.get(k).and_then(|v| v.as_str()).map(|s| s.to_string())
-    };
+    let get_opt_str =
+        |doc: &bson::Document, k: &str| doc.get(k).and_then(|v| v.as_str()).map(|s| s.to_string());
     let get_i64 = |doc: &bson::Document, k: &str| doc.get_i64(k).unwrap_or(0);
     let get_bool = |doc: &bson::Document, k: &str| doc.get_bool(k).unwrap_or(false);
     let uuid = Uuid::parse_str(&get_str(doc, "uuid")).unwrap_or(Uuid::nil());
