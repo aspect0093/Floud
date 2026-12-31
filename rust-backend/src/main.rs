@@ -1,3 +1,5 @@
+mod snowflake;
+
 fn main() {
-    println!("rust backend scaffold");
+    println!("{}", snowflake::generate());
 }
