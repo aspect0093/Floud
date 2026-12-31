@@ -436,9 +436,9 @@ implementViews({
             admin: () => appLayoutFixture(true),
             schemes: () => appLayoutFixture(false, ['obsidian']),
             logo: () => ({ ...appLayoutFixture(false), brand: logo }),
-            accountArea: () => appLayoutFixture(false, ['dark'], { kind: 'account', nav: accountNav() }),
-            serverArea: () => appLayoutFixture(false, ['dark'], { kind: 'server', ...serverLayoutFixture() }),
-            adminArea: () => appLayoutFixture(true, ['dark'], { kind: 'admin', nav: adminNav(), user: adminUser }),
+            accountArea: () => appLayoutFixture(false, ['obsidian'], { kind: 'account', nav: accountNav() }),
+            serverArea: () => appLayoutFixture(false, ['obsidian'], { kind: 'server', ...serverLayoutFixture() }),
+            adminArea: () => appLayoutFixture(true, ['obsidian'], { kind: 'admin', nav: adminNav(), user: adminUser }),
         },
     },
     'layout.account': {

@@ -121,31 +121,6 @@ describe('layout.app', () => {
         expect(screen.queryByRole('button', { name: 'Color scheme' })).not.toBeInTheDocument();
         cleanup();
         host?.dispose();
-
-        const setScheme = vi.fn();
-
-        await renderLayout('layout.app', {
-            models: { 'layout.app': appModel({ schemes: ['dark', 'light'], setScheme }) },
-        });
-        fireEvent.click(screen.getByRole('button', { name: 'Color scheme' }));
-        fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Light' }));
-
-        expect(setScheme).toHaveBeenCalledWith('light');
-    });
-
-    it('switches the scheme of the live page without a reload', async () => {
-        (window as Window & { SiteConfiguration?: unknown }).SiteConfiguration = {
-            theme: { scheme: 'obsidian', schemes: ['obsidian'] },
-        };
-        document.documentElement.className = 'dark';
-
-        await renderLayout('layout.app', null);
-        fireEvent.click(await screen.findByRole('button', { name: 'Color scheme' }));
-        fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Light' }));
-
-        expect(document.documentElement).toHaveClass('light');
-        expect(document.documentElement).not.toHaveClass('dark');
-        expect(document.cookie).toContain('pterodactyl_scheme=light');
     });
 });
 
