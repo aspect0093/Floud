@@ -35,7 +35,7 @@ class ServerFactory extends Factory
     public function definition()
     {
         return [
-            'uuid' => Uuid::uuid4()->toString(),
+            'uuid' => \Pterodactyl\Support\Snowflake::generate(),
             'uuidShort' => Str::lower(Str::random(8)),
             'name' => fake()->firstName(),
             'description' => implode(' ', fake()->sentences()),

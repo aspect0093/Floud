@@ -15,8 +15,8 @@ final readonly class ThemeDocument
      * @param  array<string, string|int|float|bool|null>  $settings
      * @param  array<string, string>  $tokens  custom property => escaped CSS value
      * @param  array<string, string>  $attributes  data attribute => unescaped value
-     * @param  'dark'|'light'  $scheme
-     * @param  non-empty-list<'dark'|'light'>  $schemes
+     * @param  'dark'|'light'|'obsidian'  $scheme
+     * @param  non-empty-list<'dark'|'light'|'obsidian'>  $schemes
      */
     public function __construct(
         public string $id = ThemeRepository::CLASSIC,
@@ -24,10 +24,9 @@ final readonly class ThemeDocument
         public array $settings = [],
         public array $tokens = [],
         public array $attributes = [],
-        public string $scheme = 'dark',
+        public string $scheme = 'obsidian',
         public array $schemes = ThemeRepository::CLASSIC_SCHEMES,
         public bool $systemScheme = false,
-        public bool $safeMode = false,
         public bool $preview = false,
         public ?string $stylesheet = null,
     ) {}
@@ -45,7 +44,6 @@ final readonly class ThemeDocument
             'settings' => (object) $this->settings,
             'scheme' => $this->scheme,
             'schemes' => $this->schemes,
-            'safeMode' => $this->safeMode,
             'preview' => $this->preview,
         ];
     }

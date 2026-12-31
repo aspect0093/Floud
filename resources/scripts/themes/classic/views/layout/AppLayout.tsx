@@ -10,7 +10,7 @@ const navItemClass = [
     'data-[status=active]:shadow-navigation-active',
 ].join(' ');
 
-const schemeLabels = { dark: 'Dark', light: 'Light' } as const;
+const schemeLabels = { dark: 'Dark', light: 'Light', obsidian: 'Obsidian Blue' } as const;
 
 function LinkIcon({ link, user }: { link: AppLayoutLink; user: AppLayoutModel['user'] }) {
     if (link.id === 'account') {

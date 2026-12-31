@@ -70,7 +70,7 @@ test('a stylesheet-only theme publishes, activates, lists and resets from the co
     expect(app(ThemeRepository::class)->active())->toBe('aurora');
 
     $this->artisan('p:theme:list')->expectsTable(['ID', 'Name', 'Extends', 'State'], [
-        ['classic', 'Classic', '', 'built in'],
+        ['classic', 'Obsidian Blue', '', 'built in'],
         ['aurora', 'Aurora', 'classic', 'active'],
     ])->assertSuccessful();
 
@@ -104,8 +104,8 @@ test('a child theme needs its parent enabled, and the chain resolves parent firs
 
     expect(array_map(fn ($theme): string => $theme->id, $themes->chain('child')))->toBe(['base', 'child']);
     expect($themes->schemes($themes->chain('child')))->toBe(['light']);
-    // Without a declaration anywhere in the chain, a theme offers classic's dark scheme only.
-    expect($themes->schemes($themes->chain('base')))->toBe(['dark']);
+    // Without a declaration anywhere in the chain, a theme offers classic's schemes.
+    expect($themes->schemes($themes->chain('base')))->toBe(ThemeRepository::CLASSIC_SCHEMES);
     expect(fn () => app(SetsExtensionEnabled::class)->setEnabled('base', false))->toThrow(InvalidExtensionException::class, 'Disable dependent extension "child" before "base".');
     expect($themes->activationProblem('base'))->toBeNull();
 });

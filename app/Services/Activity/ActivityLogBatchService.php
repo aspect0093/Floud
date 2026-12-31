@@ -29,7 +29,7 @@ class ActivityLogBatchService
     public function start(): void
     {
         if ($this->transaction === 0) {
-            $this->uuid = Uuid::uuid4()->toString();
+            $this->uuid = \Pterodactyl\Support\Snowflake::generate();
         }
 
         $this->transaction++;

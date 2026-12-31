@@ -77,9 +77,9 @@ function themePayload(TestResponse $response): array
     return json_decode($matches[1] ?? 'null', true, flags: JSON_THROW_ON_ERROR)['theme'];
 }
 
-test('guests get the classic theme with the panel stylesheet and a zoomable viewport', function (): void {
+test('guests get the built-in Obsidian Blue theme with the panel stylesheet and a zoomable viewport', function (): void {
     $response = $this->get('/auth/login')->assertOk()
-        ->assertSee('<html lang="en" class="dark" data-theme="classic" >', false)
+        ->assertSee('<html lang="en" class="obsidian" data-theme="classic" >', false)
         ->assertSee('<style id="theme-settings"></style>', false)
         ->assertSee('href="/assets/stylesheet.test.css"', false)
         ->assertSee('<meta content="width=device-width, initial-scale=1" name="viewport">', false)
@@ -90,9 +90,8 @@ test('guests get the classic theme with the panel stylesheet and a zoomable view
         'id' => 'classic',
         'chain' => [],
         'settings' => [],
-        'scheme' => 'dark',
-        'schemes' => ['dark'],
-        'safeMode' => false,
+        'scheme' => 'obsidian',
+        'schemes' => ['obsidian', 'dark'],
         'preview' => false,
     ]);
 
@@ -138,18 +137,6 @@ test('setting values cannot leave their declaration or the style element', funct
     'quotes and escapes' => ["\"\\'; } :root { --x: 1"],
     'new lines' => ["one\ntwo\r\nthree"],
 ]);
-
-test('safe mode renders classic without extension bundles for the rest of the session', function (): void {
-    aurora();
-
-    $safe = $this->get('/auth/login?safe_mode=1')->assertOk()->assertSee('data-theme="classic"', false);
-    expect(themePayload($safe))->toMatchArray(['id' => 'classic', 'safeMode' => true, 'chain' => []]);
-    expect(session(ThemeResolver::SAFE_MODE))->toBeTrue();
-
-    $this->get('/auth/login')->assertSee('data-theme="classic"', false)->assertSee('"extensions":[]', false);
-    $this->get('/auth/login?safe_mode=0')->assertSee('data-theme="aurora"', false);
-    expect(session()->has(ThemeResolver::SAFE_MODE))->toBeFalse();
-});
 
 test('a root admin previewing a theme sees it alone', function (): void {
     installTheme('aurora');

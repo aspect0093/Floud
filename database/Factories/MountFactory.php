@@ -27,7 +27,7 @@ class MountFactory extends Factory
     public function definition(): array
     {
         return [
-            'uuid' => Uuid::uuid4()->toString(),
+            'uuid' => \Pterodactyl\Support\Snowflake::generate(),
             'name' => 'FactoryMount_'.Str::random(10),
             'description' => fake()->sentence(),
             'source' => '/mnt/'.Str::lower(Str::random(10)),

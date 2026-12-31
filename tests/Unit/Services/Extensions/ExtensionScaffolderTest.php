@@ -30,7 +30,7 @@ test('scaffolds a theme with a stylesheet, a layout override, a skin, settings a
         ->and($manifest->provider)->toBeNull()
         ->and($manifest->requirements['sdk'] ?? null)->toBe('>='.config('extensions.sdk_version').' <3.0')
         ->and($manifest->theme->stylesheet)->toBe('dist/theme.css')
-        ->and($manifest->theme->schemes)->toBe(['dark', 'light'])
+        ->and($manifest->theme->schemes)->toBe(['dark', 'light', 'obsidian'])
         ->and(array_keys($manifest->theme->settings))->toBe(['accent', 'radius', 'compact', 'logo'])
         ->and($manifest->theme->settings['accent']->token)->toBe('--aurora-accent');
     expect($this->scaffolder->files())->toBe(['extension.json', 'package.json', 'vite.config.mjs', 'postcss.config.mjs', 'tsconfig.json', 'vitest.config.mjs', 'src/theme.css', 'src/theme.tsx', 'src/skins.ts', 'src/views/AppLayout.tsx', 'src/theme.spec.tsx', '.gitignore', 'README.md']);

@@ -47,8 +47,8 @@ class AssetComposer
                 'enabled' => config('recaptcha.enabled', false),
                 'siteKey' => config('recaptcha.website_key', ''),
             ],
-            // Safe mode loads no extension bundles at all.
-            'extensions' => $theme->safeMode ? [] : $this->extensionPayload(array_column($theme->chain, 'id')),
+            // The extension payloads travel with the page; there is no safe-mode fallback.
+            'extensions' => $this->extensionPayload(array_column($theme->chain, 'id')),
             'theme' => $theme->bootstrap(),
         ]);
     }

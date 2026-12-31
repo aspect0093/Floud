@@ -29,7 +29,7 @@ class NodeFactory extends Factory
     public function definition(): array
     {
         return [
-            'uuid' => Uuid::uuid4()->toString(),
+            'uuid' => \Pterodactyl\Support\Snowflake::generate(),
             'public' => true,
             'name' => 'FactoryNode_'.Str::random(10),
             'fqdn' => fake()->unique()->ipv4(),

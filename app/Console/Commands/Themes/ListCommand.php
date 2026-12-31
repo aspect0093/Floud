@@ -18,7 +18,7 @@ class ListCommand extends Command
     {
         $active = $themes->active();
         $enabled = $extensions->configuredEnabled();
-        $rows = [[ThemeRepository::CLASSIC, 'Classic', '', $active === ThemeRepository::CLASSIC ? 'active' : 'built in']];
+        $rows = [[ThemeRepository::CLASSIC, 'Obsidian Blue', '', $active === ThemeRepository::CLASSIC ? 'active' : 'built in']];
         foreach ($themes->installed() as $theme) {
             $state = match (true) {
                 $theme->id === $active => 'active',

@@ -29,7 +29,7 @@ class BackupFactory extends Factory
     {
         return [
             'server_id' => Server::factory()->withRelationships(),
-            'uuid' => Uuid::uuid4()->toString(),
+            'uuid' => \Pterodactyl\Support\Snowflake::generate(),
             'name' => fake()->sentence(),
             'ignored_files' => [],
             'disk' => Backup::ADAPTER_WINGS,

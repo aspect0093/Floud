@@ -17,8 +17,8 @@ have what you need, then stop. Most themes never get past level 2.
 ## How themes work
 
 The panel is an **engine** and a **theme**. The engine owns data, permissions, routing, requests,
-realtime updates and accessibility. The theme owns every pixel. The stock look, **classic**, is a theme
-written on the same public API you use, so anything classic draws, your theme can draw differently. A
+realtime updates and accessibility. The theme owns every pixel. The stock look, **Obsidian Blue**, is a theme
+written on the same public API you use, so anything Obsidian Blue draws, your theme can draw differently. A
 theme is an extension with `"type": "theme"`, so it can also have a PHP provider, screens and slots.
 
 A theme has four tools:
@@ -30,7 +30,7 @@ A theme has four tools:
 | Views | The markup of a layout, a page, or a block of a page | `defineTheme({ views })` |
 | Slots | Nothing: they are where extensions add content, and views keep them | `<Slot name="…" />` |
 
-Skins and views stack in **layers**: classic at the bottom, then the theme yours extends, then yours,
+Skins and views stack in **layers**: Obsidian Blue at the bottom, then the theme yours extends, then yours,
 then extensions. Each view layer receives `Default`, a component that renders the layer below it:
 
 ```
@@ -40,12 +40,12 @@ your theme       defineTheme({ views })
     │ <Default />
 parent themes    "theme.extends" in the manifest
     │ <Default />
-classic          the stock panel
+Obsidian Blue          the stock panel
 ```
 
 Render `<Default />` to keep what is below and add to it; leave it out to replace it. A layer that
-throws gives way to the layer below ([Fallback](#fallback-and-safe-mode)). Whatever you do not override
-stays classic.
+throws gives way to the layer below ([Fallback](#fallback)). Whatever you do not override
+stays Obsidian Blue.
 
 | I want to … | Go to |
 | --- | --- |
@@ -108,10 +108,11 @@ The colour classes are roles such as `bg-card` and `text-muted-foreground`. Of T
 
 ### Dark and light
 
-`<html>` has the class `dark` or `light`. Put each scheme's colours in `.dark { }` and `.light { }`,
-and values for both in `:root`. The manifest's `theme.schemes` lists the schemes the theme offers, the
-default first. Classic offers dark only and its light palette is provisional, so a theme that offers
-light sets its own light colours.
+`<html>` has the class of the active scheme (`dark`, `light`, or `obsidian` for the built-in). Put each
+scheme's colours in `.dark { }`, `.light { }` or `.obsidian { }`, and values for all of them in `:root`.
+The manifest's `theme.schemes` lists the schemes the theme offers, the default first. The built-in theme
+offers Obsidian Blue and dark; its light palette is provisional, so a theme that offers light sets its
+own light colours.
 
 ### Fonts
 
@@ -126,7 +127,7 @@ that host, and the theme looks broken while it is down, so bundling is the safer
 ### Shadows
 
 The build compiles the whole panel stylesheet with your `@theme`, so Tailwind's own theme variables are
-tokens too. Classic lifts cards, stat tiles, chart cards and dialogs with the shadow scale (`shadow-sm`
+tokens too. Obsidian Blue lifts cards, stat tiles, chart cards and dialogs with the shadow scale (`shadow-sm`
 to `shadow-lg`); set `--shadow-sm` and the rest to change every one, as the sample below does to draw
 hairlines instead.
 
@@ -155,7 +156,7 @@ hairlines instead.
     --shadow-lg: 0 0 0 1px var(--border);
 }
 
-/* Both schemes. Every p-*, m-*, gap-* and w-* class multiplies --spacing (Tailwind's is 0.25rem). */
+/* The panel's schemes. Every p-*, m-*, gap-* and w-* class multiplies --spacing (Tailwind's is 0.25rem). */
 :root {
     --radius: 0.75rem;
     --spacing: 0.225rem;
@@ -187,6 +188,19 @@ hairlines instead.
     --primary: oklch(0.62 0.17 50);
     --primary-foreground: oklch(0.99 0 0);
 }
+
+.obsidian {
+    --background: #000000;
+    --foreground: #FFFFFF;
+    --card: #0B0B0B;
+    --card-foreground: var(--foreground);
+    --popover: #151515;
+    --popover-foreground: var(--foreground);
+    --muted-foreground: #999999;
+    --border: #222222;
+    --primary: #258EFF;
+    --primary-foreground: #FFFFFF;
+}
 ```
 <!-- /sample -->
 
@@ -201,7 +215,7 @@ hairlines instead.
     "requires": { "panel": "^2.0.0-dev", "sdk": ">=2.0.0 <3.0" },
     "theme": {
         "stylesheet": "dist/theme.css",
-        "schemes": ["dark", "light"]
+        "schemes": ["dark", "light", "obsidian"]
     }
 }
 ```
@@ -1268,22 +1282,20 @@ What a theme can rely on when it draws behind or around the panel, such as a bac
   and `position: sticky` works in layouts. Keep it that way; a background image belongs on `body` in the
   stylesheet, or on a fixed layer in `layout.app`.
 
-### Fallback and safe mode
+### Fallback
 
 - **Boot.** The panel loads the chain's entries in parallel before its first render, for at most 15
   seconds, as long as an extension bundle may take. When an entry fails to load or is too slow, that
-  browser shows classic, logs the error, and shows root admins a notice. A view of an entry that is not
+  browser shows Obsidian Blue, logs the error, and shows root admins a notice. A view of an entry that is not
   a component falls back like a layer that throws, and an icon that is not one is skipped.
 - **Layers.** A layer that throws falls back to the layer below it, once. If that one throws too,
-  classic included, the view shows the panel's error notice, whose Retry tries the failed layer again.
+  Obsidian Blue included, the view shows the panel's error notice, whose Retry tries the failed layer again.
   Each failure logs one line in the browser console:
   `[extensions] "<layer id>" failed in view "<view>": <error>`.
-- **Safe mode.** Opening any page with `?safe_mode=1` renders that session with classic and no extension
-  bundles; `?safe_mode=0` leaves it. The Themes page links to both.
 - **Compatibility.** An active theme whose `requires` no longer match after an update is marked failed
-  on the Extensions page, and every page renders classic until it is updated.
+  on the Extensions page, and every page renders Obsidian Blue until it is updated.
 
-`p:theme:reset` returns to classic and `p:theme:list` lists the themes. The active theme cannot be
+`p:theme:reset` returns to Obsidian Blue and `p:theme:list` lists the themes. The active theme cannot be
 disabled or removed.
 
 ### Versions

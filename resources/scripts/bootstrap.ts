@@ -3,7 +3,7 @@ import type { SiteSettings } from '@/api/settings/types';
 import type { DevelopmentPayload } from '@/extensions/development';
 import type { SiteExtensionEntry } from '@/extensions/registry';
 
-export type ThemeScheme = 'dark' | 'light';
+export type ThemeScheme = 'dark' | 'light' | 'obsidian';
 export type ThemeSettingValue = string | number | boolean | null;
 
 /** The active theme as the server renders it; `classic` with an empty chain when none is active. */
@@ -19,7 +19,6 @@ export interface ThemeBootstrap {
     settings: Record<string, ThemeSettingValue>;
     scheme: ThemeScheme;
     schemes: ThemeScheme[];
-    safeMode: boolean;
     preview: boolean;
 }
 
@@ -76,9 +75,8 @@ const classicTheme: ThemeBootstrap = {
     id: 'classic',
     chain: [],
     settings: {},
-    scheme: 'dark',
-    schemes: ['dark'],
-    safeMode: false,
+    scheme: 'obsidian',
+    schemes: ['obsidian', 'dark'],
     preview: false,
 };
 

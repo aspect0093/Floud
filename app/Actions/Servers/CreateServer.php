@@ -232,7 +232,7 @@ final readonly class CreateServer implements CreatesServers
 
     private function generateUniqueUuidCombo(): string
     {
-        $uuid = Uuid::uuid4()->toString();
+        $uuid = \Pterodactyl\Support\Snowflake::generate();
         if (Server::query()->where('uuid', $uuid)->orWhere('uuidShort', mb_substr($uuid, 0, 8))->exists()) {
             return $this->generateUniqueUuidCombo();
         }

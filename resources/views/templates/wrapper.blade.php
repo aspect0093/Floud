@@ -63,13 +63,17 @@
         {{-- The "system" scheme preference is resolved before any stylesheet applies. --}}
         @if ($theme->systemScheme)
             <script>
-                (function (root) {
+                (function (root, schemes) {
                     var scheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-                    root.className = scheme;
+                    if (schemes.indexOf(scheme) === -1) {
+                        scheme = schemes[0];
+                    }
+                    root.classList.remove('dark', 'light', 'obsidian');
+                    root.classList.add(scheme);
                     if (window.SiteConfiguration && window.SiteConfiguration.theme) {
                         window.SiteConfiguration.theme.scheme = scheme;
                     }
-                })(document.documentElement);
+                })(document.documentElement, @json($theme->schemes));
             </script>
         @endif
 

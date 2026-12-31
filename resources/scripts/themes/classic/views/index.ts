@@ -15,7 +15,7 @@ const databases = () => import('./server/databases');
 const network = () => import('./server/network');
 const startup = () => import('./server/startup');
 
-/** Classic's views. */
+/** The built-in theme's views. */
 export const classicViews: ThemeViews = {
     // The sign-in screen renders without waiting for a chunk.
     'layout.auth': AuthLayout,

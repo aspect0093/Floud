@@ -11,7 +11,7 @@ use Pterodactyl\Contracts\Themes\ActivatesThemes;
 use Pterodactyl\Exceptions\Extensions\InvalidExtensionException;
 
 #[Description('Make an installed, enabled theme the active theme.')]
-#[Signature('p:theme:activate {id : The theme identifier, or "classic".}')]
+#[Signature('p:theme:activate {id : The theme identifier, or the built-in theme.}')]
 class ActivateCommand extends Command
 {
     public function handle(ActivatesThemes $themes): int

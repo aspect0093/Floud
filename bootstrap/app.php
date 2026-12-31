@@ -34,7 +34,6 @@ use Pterodactyl\Http\Middleware\EnsureStatefulRequests;
 use Pterodactyl\Http\Middleware\LanguageMiddleware;
 use Pterodactyl\Http\Middleware\MaintenanceMiddleware;
 use Pterodactyl\Http\Middleware\RedirectIfAuthenticated;
-use Pterodactyl\Http\Middleware\RememberThemeFlags;
 use Pterodactyl\Http\Middleware\RequireTwoFactorAuthentication;
 use Pterodactyl\Http\Middleware\SetSecurityHeaders;
 use Pterodactyl\Http\Middleware\VerifyReCaptcha;
@@ -87,7 +86,7 @@ $app = Application::configure(basePath: $_ENV['APP_BASE_PATH'] ?? dirname(__DIR_
 
         $middleware->priority([SubstituteClientBindings::class]);
 
-        $middleware->web(append: [LanguageMiddleware::class, RememberThemeFlags::class]);
+        $middleware->web(append: [LanguageMiddleware::class]);
 
         // Written by the SPA, so it is never encrypted.
         $middleware->encryptCookies(except: [ThemeResolver::SCHEME_COOKIE]);

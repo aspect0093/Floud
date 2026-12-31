@@ -14,15 +14,12 @@ use Pterodactyl\Services\Extensions\ExtensionSettings;
 use WeakMap;
 
 /**
- * Decides which theme a request renders with: classic in safe mode, the previewed theme for
- * a root admin who asked for one, otherwise the active theme. A theme that cannot be used
- * renders as classic.
+ * Decides which theme a request renders with: the previewed theme for a root admin who asked
+ * for one, otherwise the active theme. A theme that cannot be used renders as the built-in
+ * Obsidian Blue theme.
  */
 class ThemeResolver
 {
-    /** Session flag set by `?safe_mode=1`: classic, without extension bundles. */
-    public const string SAFE_MODE = 'theme.safe_mode';
-
     /** Session key holding the theme a root admin previews. */
     public const string PREVIEW = 'theme.preview';
 
@@ -40,7 +37,7 @@ class ThemeResolver
         $this->documents = new WeakMap;
     }
 
-    /** Never throws: whatever breaks renders the classic theme. */
+    /** Never throws: whatever breaks renders the built-in Obsidian Blue theme. */
     public function document(Request $request): ThemeDocument
     {
         return $this->documents[$request] ??= rescue(fn (): ThemeDocument => $this->resolve($request), fn (): ThemeDocument => new ThemeDocument);
@@ -49,11 +46,10 @@ class ThemeResolver
     private function resolve(Request $request): ThemeDocument
     {
         $session = $request->hasSession() ? $request->session() : null;
-        $safeMode = $session?->get(self::SAFE_MODE) === true;
         $admin = $request->user()?->root_admin === true;
-        $preview = $admin && ! $safeMode ? $session?->get(self::PREVIEW) : null;
+        $preview = $admin ? $session?->get(self::PREVIEW) : null;
 
-        [$id, $chain] = $safeMode ? [ThemeRepository::CLASSIC, []] : $this->usable(array_filter([is_string($preview) ? $preview : null, $this->themes->active()]));
+        [$id, $chain] = $this->usable(array_filter([is_string($preview) ? $preview : null, $this->themes->active()]));
         $schemes = $this->themes->schemes($chain);
         $preference = $request->cookie(self::SCHEME_COOKIE);
         $styled = array_find(array_reverse($chain), fn (ExtensionManifest $theme): bool => $theme->theme?->stylesheet !== null);
@@ -74,14 +70,13 @@ class ThemeResolver
             scheme: in_array($preference, $schemes, true) ? $preference : $schemes[0],
             schemes: $schemes,
             systemScheme: $preference === 'system' && count($schemes) > 1,
-            safeMode: $safeMode,
             preview: $preview !== null && $id === $preview,
             stylesheet: $styled === null || $stylesheet === null ? null : $this->assets->assetUrl($styled, Str::after($stylesheet, 'dist/')),
         );
     }
 
     /**
-     * The first of the candidates whose chain can be used, else classic.
+     * The first of the candidates whose chain can be used, else the built-in Obsidian Blue theme.
      *
      * @param  array<int, string>  $candidates
      * @return array{0: string, 1: list<ExtensionManifest>}

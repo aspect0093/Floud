@@ -53,7 +53,7 @@ final class Scheduler
 
         if ($uuid === null) {
             try {
-                $uuid = Uuid::uuid4()->toString();
+                $uuid = \Pterodactyl\Support\Snowflake::generate();
                 Setting::put('app:telemetry:uuid', $uuid);
             } catch (QueryException) {
                 return;

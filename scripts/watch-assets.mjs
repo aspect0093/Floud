@@ -3,7 +3,7 @@ import { watch } from 'chokidar';
 
 // Rebuild the frontend when sources change. The output lives under public/assets, so the
 // watcher must ignore it: watching the build output would rebuild on its own writes.
-const watcher = watch('resources/scripts', {
+const watcher = watch(['resources/scripts', 'packages/sdk/panel.css'], {
     ignore: ['public/assets/**', '**/node_modules/**', '**/*.spec.*', '**/*.stories.*', '**/*.test.*'],
     persistent: true,
 });

@@ -155,7 +155,7 @@ class ExtensionScaffolder
     }
 
     /**
-     * A theme with a stylesheet for both schemes, a skin, a layout override, four settings and a
+     * A theme with a stylesheet for the panel's schemes, a skin, a layout override, four settings and a
      * test, laid out as the SDK's THEMES.md describes; with `cssOnly`, the stylesheet and settings
      * alone, with no `ui` entry. It needs no PHP; a provider can be added like an extension's.
      *

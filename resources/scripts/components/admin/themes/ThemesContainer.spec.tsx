@@ -45,17 +45,19 @@ const themes: AdminThemesResponse = {
     data: [
         theme({
             id: 'classic',
-            name: 'Classic',
+            name: 'Obsidian Blue',
             version: null,
             builtin: true,
             active: true,
             extends: null,
             settings_count: 0,
+            icon_url:
+                "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3C/svg%3E",
         }),
         theme({ id: 'aurora', name: 'Aurora' }),
         theme({ id: 'broken', name: 'Broken', problem: 'Theme "broken" is not enabled or failed to load.' }),
     ],
-    meta: { active: 'classic', preview: null, safe_mode: false },
+    meta: { active: 'classic', preview: null },
 };
 
 const setting = (
@@ -148,7 +150,11 @@ describe('themes page', () => {
         const user = setup();
         const card = (await screen.findByRole('heading', { name: 'Aurora' })).closest('article')!;
 
-        expect(screen.getByRole('heading', { name: 'Classic' }).closest('article')).toHaveTextContent('Active');
+        const builtin = screen.getByRole('heading', { name: 'Obsidian Blue' }).closest('article')!;
+
+        expect(builtin).toHaveTextContent('Active');
+        expect(builtin.querySelector('img')?.getAttribute('src')).toContain('data:image/svg+xml');
+
         expect(screen.getByText('Theme "broken" is not enabled or failed to load.')).toBeInTheDocument();
         expect(
             within(screen.getByRole('heading', { name: 'Broken' }).closest('article')!).getByRole('button', {

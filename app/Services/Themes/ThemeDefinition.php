@@ -14,10 +14,10 @@ final readonly class ThemeDefinition
     /** Written by the SDK's defineThemeConfig: the themes its stylesheet was built over. */
     public const string BUILD_INFO = 'dist/theme.json';
 
-    public const array SCHEMES = ['dark', 'light'];
+    public const array SCHEMES = ['dark', 'light', 'obsidian'];
 
     /**
-     * @param  list<'dark'|'light'>|null  $schemes  null inherits the parent's
+     * @param  list<'dark'|'light'|'obsidian'>|null  $schemes  null inherits the parent's
      * @param  array<string, ThemeSetting>  $settings  a setting replaces the one of the same name of a theme this one extends
      */
     public function __construct(

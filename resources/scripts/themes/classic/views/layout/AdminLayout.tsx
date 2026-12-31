@@ -83,7 +83,7 @@ function AdminSidebar({ nav }: { nav: NavigationModel }) {
     useEffect(() => setOpen(false), [pathname]);
 
     return (
-        <div className={cn('w-full shrink-0 px-4 pt-4', 'lg:w-sidebar lg:px-0 lg:pt-0')}>
+        <div className={cn('w-full shrink-0 bg-sidebar px-4 pt-4', 'lg:w-sidebar lg:px-0 lg:pt-0')}>
             <button
                 type='button'
                 onClick={() => setOpen((value) => !value)}

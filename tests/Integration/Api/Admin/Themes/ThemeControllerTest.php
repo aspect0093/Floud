@@ -80,16 +80,20 @@ function png(): string
 test('lists the built-in theme and every installed theme', function (): void {
     $response = $this->getJson(route('api.admin.themes'))->assertOk()
         ->assertJsonPath('object', 'list')
-        ->assertJsonPath('meta', ['active' => 'classic', 'preview' => null, 'safe_mode' => false]);
+        ->assertJsonPath('meta', ['active' => 'classic', 'preview' => null]);
     $themes = array_column(array_column($response->json('data'), 'attributes'), null, 'id');
 
     expect(array_keys($themes))->toBe(['classic', 'aurora', 'nebula']);
     expect($themes['classic'])->toMatchArray(['builtin' => true, 'active' => true, 'enabled' => true, 'extends' => null, 'problem' => null, 'settings_count' => 0]);
+    expect($themes['classic']['name'])->toBe('Obsidian Blue');
+    expect($themes['classic']['description'])->toContain('Obsidian Blue');
+    expect($themes['classic']['icon_url'])->toStartWith('data:image/svg+xml,');
+    expect(rawurldecode((string) $themes['classic']['icon_url']))->toContain('#258EFF');
     expect($themes['aurora'])->toMatchArray(['builtin' => false, 'active' => false, 'extends' => 'classic', 'settings_count' => 6, 'problem' => null]);
     expect($themes['nebula'])->toMatchArray(['enabled' => false, 'problem' => 'Theme "nebula" is not enabled or failed to load.']);
 });
 
-test('activates a usable theme, and classic to reset', function (): void {
+test('activates a usable theme, and the built-in theme to reset', function (): void {
     $this->postJson(route('api.admin.themes.activate', ['theme' => 'aurora']))->assertOk()
         ->assertJsonPath('object', 'theme')
         ->assertJsonPath('attributes.active', true);

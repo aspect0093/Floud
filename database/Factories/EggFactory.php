@@ -26,7 +26,7 @@ class EggFactory extends Factory
     public function definition(): array
     {
         return [
-            'uuid' => Uuid::uuid4()->toString(),
+            'uuid' => \Pterodactyl\Support\Snowflake::generate(),
             'author' => 'support@pterodactyl.io',
             'name' => fake()->name(),
             'description' => implode(' ', fake()->sentences()),

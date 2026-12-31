@@ -144,6 +144,67 @@
     --sunken: color-mix(in oklab, var(--card) 85%, black);
 }
 
+/*
+ * Obsidian Blue: a dark scheme built from near-black surfaces, a blue accent, and explicit
+ * success/danger roles. It is the classic theme's default and is selectable alongside Dark.
+ */
+.obsidian {
+    --color-scheme: dark;
+    --theme-color: #258EFF;
+
+    /* Main background, sidebar, cards, elevated surfaces, popups/modals, and hover. */
+    --background: #000000;
+    --foreground: #FFFFFF;
+    --card: #0B0B0B;
+    --card-foreground: #FFFFFF;
+    --popover: #151515;
+    --popover-foreground: #FFFFFF;
+    --secondary: #111111;
+    --secondary-foreground: #FFFFFF;
+    --muted: #1A1A1A;
+    --muted-foreground: #999999;
+    --accent: #1A1A1A;
+    --accent-foreground: #FFFFFF;
+
+    /* Accent blue, success, danger, and the derived state/chart colors. */
+    --primary: #258EFF;
+    --primary-foreground: #FFFFFF;
+    --success: #22C88A;
+    --success-foreground: #000000;
+    --warning: #F5A623;
+    --warning-foreground: #000000;
+    --caution: #F5A623;
+    --caution-foreground: #000000;
+    --destructive: #EF5350;
+    --destructive-foreground: #FFFFFF;
+    --state-foreground: #000000;
+    --chart-1: #258EFF;
+    --chart-2: #22C88A;
+    --chart-3: #258EFF;
+    --chart-4: #22C88A;
+    --chart-5: #EF5350;
+
+    /* Borders, focus rings, and the sidebar. */
+    --border: #222222;
+    --input: #222222;
+    --input-border: #222222;
+    --ring: #258EFF;
+    --sidebar: #050505;
+    --sidebar-foreground: #FFFFFF;
+    --sidebar-primary: #258EFF;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #1A1A1A;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #222222;
+    --sidebar-ring: #258EFF;
+
+    /* Recessed surfaces, text selection, and the terminal background. */
+    --sunken: color-mix(in oklab, var(--card) 85%, black);
+    --selection: #258EFF;
+    --selection-foreground: #FFFFFF;
+    --terminal-background: #050505;
+}
+
 @media (width >= 40rem) {
     :root {
         --layout-page-spacing: calc(var(--spacing) * 6);

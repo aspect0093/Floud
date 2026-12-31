@@ -68,7 +68,7 @@ final readonly class CreateMount implements CreatesMounts
 
         return DB::transaction(function () use ($validated, $extensions): Mount {
             $mount = (new Mount)->fill($validated);
-            $mount->forceFill(['uuid' => Uuid::uuid4()->toString()]);
+            $mount->forceFill(['uuid' => \Pterodactyl\Support\Snowflake::generate()]);
             $mount->saveOrFail();
 
             $this->extensions->save($mount, $extensions);

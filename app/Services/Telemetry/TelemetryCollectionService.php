@@ -31,7 +31,7 @@ class TelemetryCollectionService
     {
         $uuid = Setting::fetch('app:telemetry:uuid');
         if (($uuid) === null) {
-            $uuid = Uuid::uuid4()->toString();
+            $uuid = \Pterodactyl\Support\Snowflake::generate();
             Setting::put('app:telemetry:uuid', $uuid);
         }
 

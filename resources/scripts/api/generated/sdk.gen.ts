@@ -231,7 +231,7 @@ export const adminRemoveExtension = <ThrowOnError extends boolean = true>(option
 /**
  * List themes
  *
- * Returns the built-in classic theme and every installed theme, with the active one and whether each can be activated.
+ * Returns the built-in Obsidian Blue theme and every installed theme, with the active one and whether each can be activated.
  */
 export const adminListThemes = <ThrowOnError extends boolean = true>(options?: Options<AdminListThemesData, ThrowOnError>): RequestResult<AdminListThemesResponses, AdminListThemesErrors, ThrowOnError> => (options?.client ?? client).get<AdminListThemesResponses, AdminListThemesErrors, ThrowOnError>({
     responseType: 'json',
@@ -243,7 +243,7 @@ export const adminListThemes = <ThrowOnError extends boolean = true>(options?: O
 /**
  * Get theme settings
  *
- * Returns the settings a theme declares, with their current values. Classic has none.
+ * Returns the settings a theme declares, with their current values. Obsidian Blue has none.
  */
 export const adminGetThemeSettings = <ThrowOnError extends boolean = true>(options: Options<AdminGetThemeSettingsData, ThrowOnError>): RequestResult<AdminGetThemeSettingsResponses, AdminGetThemeSettingsErrors, ThrowOnError> => (options.client ?? client).get<AdminGetThemeSettingsResponses, AdminGetThemeSettingsErrors, ThrowOnError>({
     responseType: 'json',

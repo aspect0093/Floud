@@ -24,7 +24,7 @@ class UserFactory extends Factory
 
         return [
             'external_id' => null,
-            'uuid' => Uuid::uuid4()->toString(),
+            'uuid' => \Pterodactyl\Support\Snowflake::generate(),
             'username' => fake()->userName().'_'.Str::random(10),
             'email' => Str::random(32).'@example.com',
             'name_first' => fake()->firstName(),

@@ -24,7 +24,7 @@ final readonly class ImportEgg implements ImportsEggs
     {
         return DB::transaction(function () use ($parsed): Egg {
             $egg = (new Egg)->forceFill([
-                'uuid' => Uuid::uuid4()->toString(),
+                'uuid' => \Pterodactyl\Support\Snowflake::generate(),
                 'author' => $parsed->author,
                 'copy_script_from' => null,
                 ...$parsed->attributes(),

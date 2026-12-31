@@ -5,7 +5,7 @@
  */
 @import '@pterodactyl/sdk/theme-entry.css';
 
-/* Both schemes. The "accent" setting writes --{{id}}-accent; the roles below derive from it. */
+/* The panel's schemes. The "accent" setting writes --{{id}}-accent; the roles below derive from it. */
 :root {
     --primary: var(--{{id}}-accent, #8b5cf6);
     --ring: color-mix(in oklab, var(--primary) 60%, transparent);
@@ -30,6 +30,23 @@
     --popover-foreground: oklch(0.22 0.02 275);
     --muted-foreground: oklch(0.5 0.02 275);
     --border: oklch(0.9 0.01 275);
+}
+
+/* Obsidian Blue: the third scheme, on near-black surfaces with the theme's accent. */
+.obsidian {
+    --background: #000000;
+    --foreground: #FFFFFF;
+    --card: #0B0B0B;
+    --card-foreground: #FFFFFF;
+    --popover: #151515;
+    --popover-foreground: #FFFFFF;
+    --secondary: #111111;
+    --secondary-foreground: #FFFFFF;
+    --muted: #1A1A1A;
+    --muted-foreground: #999999;
+    --accent: #1A1A1A;
+    --accent-foreground: #FFFFFF;
+    --border: #222222;
 }
 
 /* The "compact" setting writes data-{{id}}-compact on <html>; spacing utilities multiply --spacing. */

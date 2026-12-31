@@ -205,7 +205,7 @@ class ExtensionManifest
 
     /**
      * The extensions this one needs enabled: its `requires.extensions`, and for a theme the
-     * theme it extends unless that is the built-in classic theme.
+     * theme it extends unless that is the built-in Obsidian Blue theme.
      *
      * @return array<string, string> id => version constraint
      */

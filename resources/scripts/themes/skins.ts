@@ -257,8 +257,8 @@ function bind<N extends PrimitiveName>(
 }
 
 /**
- * Adds a skin layer. Classic is registered first, then each theme of the chain parent first; a layer
- * registered again keeps classic first and moves to the top otherwise.
+ * Adds a skin layer. The built-in theme is registered first, then each theme of the chain parent first; a layer
+ * registered again keeps the built-in theme first and moves to the top otherwise.
  */
 export function registerSkins(layerId: string, skins: ThemeSkins): void {
     const layer = { id: layerId, skins };

@@ -24,15 +24,15 @@ function registerTheme(id: string, theme: ThemeDefinition = {}): void {
 }
 
 /**
- * Registers classic, then imports the active theme chain in parallel and registers it parent first.
- * An import that fails or takes longer than an extension bundle may leaves this browser on classic
- * and reports it.
+ * Registers the built-in theme, then imports the active theme chain in parallel and registers it
+ * parent first. An import that fails or takes longer than an extension bundle leaves this browser
+ * on the built-in theme and reports it.
  */
 export async function bootTheme(importModule: ModuleImporter = nativeImport): Promise<void> {
     registerClassicTheme();
 
     const theme = getBootstrapTheme();
-    const chain = theme.safeMode ? [] : theme.chain.flatMap(({ id, entry }) => (entry ? [{ id, entry }] : []));
+    const chain = theme.chain.flatMap(({ id, entry }) => (entry ? [{ id, entry }] : []));
 
     if (!chain.length) {
         return;
@@ -61,7 +61,7 @@ export function ThemeFailureNotice() {
             return;
         }
 
-        toast.error(`The "${failure.id}" theme could not load, so this page uses the classic theme.`, {
+        toast.error(`The "${failure.id}" theme could not load, so this page uses the Obsidian Blue theme.`, {
             id: 'theme-failure',
             description: failure.message,
             duration: Infinity,

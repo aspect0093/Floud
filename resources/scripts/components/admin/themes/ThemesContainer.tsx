@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, LifeBuoy, Palette, Settings2, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Palette, Settings2, Sparkles } from 'lucide-react';
 import {
     activateAdminThemeInput,
     previewAdminThemeInput,
@@ -12,13 +12,11 @@ import {
 } from '@/api/admin/themes/queries';
 import { httpErrorToHuman } from '@/api/http';
 import AdminContentBlock from '@/components/admin/AdminContentBlock';
-import { LinkButton } from '@/components/elements/Button';
 import Icon from '@/components/elements/Icon';
 import ListToolbar from '@/components/elements/ListToolbar';
 import NamedIcon from '@/components/elements/NamedIcon';
 import { NewButton } from '@/components/elements/NewButton';
 import Spinner from '@/components/elements/Spinner';
-import { Alert } from '@/components/elements/alert';
 import { Dialog } from '@/components/elements/dialog';
 import { ServerError } from '@/components/elements/ScreenBlock';
 import { cn } from '@/lib/cn';
@@ -61,6 +59,13 @@ function ThemeCard({ theme }: { theme: AdminTheme }) {
     const activate = useActivateAdminTheme();
     const preview = usePreviewAdminTheme();
     const usable = theme.problem === null;
+    const subtitle = [
+        theme.version && `v${theme.version}`,
+        theme.author && `by ${theme.author}`,
+        theme.builtin ? null : theme.id,
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
     return (
         <article className='flex h-full flex-col rounded-sm border border-border bg-card p-4'>
@@ -78,11 +83,7 @@ function ThemeCard({ theme }: { theme: AdminTheme }) {
                             </span>
                         ))}
                     </div>
-                    <p className='mt-0.5 truncate text-xs text-muted-foreground'>
-                        {[theme.version && `v${theme.version}`, theme.author && `by ${theme.author}`, theme.id]
-                            .filter(Boolean)
-                            .join(' · ')}
-                    </p>
+                    {subtitle && <p className='mt-0.5 truncate text-xs text-muted-foreground'>{subtitle}</p>}
                 </div>
             </div>
             <p className='mt-3 line-clamp-3 text-sm leading-relaxed text-card-foreground/80'>
@@ -146,29 +147,21 @@ function ThemeCard({ theme }: { theme: AdminTheme }) {
 function ThemeToolbar({ meta }: { meta?: AdminThemesMeta }) {
     const stopPreview = useStopAdminThemePreview();
 
+    if (!meta?.preview) {
+        return null;
+    }
+
     return (
         <ListToolbar>
-            <div className='flex flex-wrap items-center gap-2'>
-                {meta?.preview && (
-                    <NewButton
-                        icon={EyeOff}
-                        color='grey'
-                        isSecondary
-                        isLoading={stopPreview.isPending}
-                        onClick={() => stopPreview.mutate({})}
-                    >
-                        Stop preview
-                    </NewButton>
-                )}
-                <LinkButton
-                    href={meta?.safe_mode ? '/panel/themes?safe_mode=0' : '/?safe_mode=1'}
-                    isSecondary
-                    className='inline-flex h-9 items-center gap-2'
-                >
-                    <Icon icon={LifeBuoy} className='h-4 w-4' />
-                    {meta?.safe_mode ? 'Leave safe mode' : 'Safe mode'}
-                </LinkButton>
-            </div>
+            <NewButton
+                icon={EyeOff}
+                color='grey'
+                isSecondary
+                isLoading={stopPreview.isPending}
+                onClick={() => stopPreview.mutate({})}
+            >
+                Stop preview
+            </NewButton>
         </ListToolbar>
     );
 }
@@ -187,11 +180,6 @@ export default function ThemesContainer() {
             heading='Themes'
             description='Choose the theme every visitor sees, try one on yourself first, and adjust its settings.'
         >
-            {data?.meta?.safe_mode && (
-                <Alert type='warning' className='mb-4'>
-                    Safe mode is on for your session: you see the classic theme without any extension bundles.
-                </Alert>
-            )}
             {data ? (
                 <>
                     <ThemeToolbar meta={data.meta} />

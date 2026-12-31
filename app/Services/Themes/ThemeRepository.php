@@ -21,10 +21,13 @@ class ThemeRepository
     /** The built-in theme every chain ends in. */
     public const string CLASSIC = 'classic';
 
-    /** Classic's light tokens are unaudited, so it only offers its dark scheme. */
-    public const array CLASSIC_SCHEMES = ['dark'];
+    /**
+     * Obsidian Blue's light tokens are unaudited, so the built-in theme offers two dark schemes:
+     * Obsidian Blue (the default) and the original dark.
+     */
+    public const array CLASSIC_SCHEMES = ['obsidian', 'dark'];
 
-    /** The `settings` row naming the active theme; without it classic is active. */
+    /** The `settings` row naming the active theme; without it Obsidian Blue is active. */
     public const string SETTING = 'pterodactyl:theme';
 
     private ?string $active = null;
@@ -143,7 +146,7 @@ class ThemeRepository
     /** @throws InvalidExtensionException while the theme is the active one */
     public function assertNotActive(string $id): void
     {
-        throw_if($id === $this->active(), InvalidExtensionException::class, sprintf('Theme "%s" is active; activate another theme or reset to classic first.', $id));
+        throw_if($id === $this->active(), InvalidExtensionException::class, sprintf('Theme "%s" is active; activate another theme or reset to the default theme first.', $id));
     }
 
     /** Why the theme cannot be activated, or null when it can. */
@@ -159,10 +162,10 @@ class ThemeRepository
     }
 
     /**
-     * The schemes of the nearest theme in the chain that declares them, else classic's.
+     * The schemes of the nearest theme in the chain that declares them, else Obsidian Blue's.
      *
      * @param  list<ExtensionManifest>  $chain
-     * @return non-empty-list<'dark'|'light'>
+     * @return non-empty-list<'dark'|'light'|'obsidian'>
      */
     public function schemes(array $chain): array
     {

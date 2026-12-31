@@ -241,7 +241,7 @@ function toLayer(id: string, source: ViewLayerSource, component: JSXElementConst
     return Object.freeze({ id, source, component });
 }
 
-/** Classic is registered once at boot; theme layers stack in chain order, parent first. */
+/** The built-in theme is registered once at boot; theme layers stack in chain order, parent first. */
 export function registerViewLayer(id: string, source: 'classic' | 'theme', views: ThemeViews): void {
     for (const [name, component] of Object.entries(views)) {
         if (!component) {
@@ -261,7 +261,7 @@ export function registerViewLayer(id: string, source: 'classic' | 'theme', views
     publish();
 }
 
-/** Drops every theme layer, leaving classic; used when a theme fails to boot. */
+/** Drops every theme layer, leaving the built-in theme; used when a theme fails to boot. */
 export function clearThemeLayers(): void {
     for (const set of layers.values()) {
         set.themes = [];
@@ -270,7 +270,7 @@ export function clearThemeLayers(): void {
     publish();
 }
 
-/** Classic, then the theme chain; extension overrides come from the view session. */
+/** The built-in theme, then the theme chain; extension overrides come from the view session. */
 export function getViewChain(name: string): readonly ViewLayer[] {
     let chain = chains.get(name);
 

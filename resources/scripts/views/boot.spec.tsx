@@ -99,17 +99,7 @@ describe('bootTheme', () => {
         expect(extensions.getExtensionStates()[0]).toMatchObject({ id: 'aurora', status: 'failed' });
     });
 
-    it('stays on classic without importing anything in safe mode', async () => {
-        configure({ id: 'aurora', chain, safeMode: true });
-        const importer = vi.fn();
-
-        await boot.bootTheme(importer);
-
-        expect(importer).not.toHaveBeenCalled();
-        expect(layerIds('app.search')).toEqual(['classic']);
-    });
-
-    it('falls back to classic and tells admins when the chain takes too long', async () => {
+    it('falls back to the built-in theme and tells admins when the chain takes too long', async () => {
         vi.useFakeTimers();
         configure({ id: 'aurora', chain });
         const booting = boot.bootTheme(() => new Promise(() => {}));
@@ -169,5 +159,24 @@ describe('useTheme', () => {
         expect(document.documentElement).toHaveClass('light');
         expect(document.documentElement).not.toHaveClass('dark');
         expect(document.cookie).toContain('pterodactyl_scheme=light');
+    });
+
+    it('switches from Obsidian Blue to Dark and back without leaving the old class', async () => {
+        configure({ scheme: 'obsidian', schemes: ['obsidian', 'dark'] });
+        const { renderHook } = await import('@testing-library/react');
+        const { result } = renderHook(() => theme.useTheme());
+
+        act(() => result.current.setScheme('obsidian'));
+        expect(document.documentElement).toHaveClass('obsidian');
+
+        act(() => result.current.setScheme('dark'));
+        expect(result.current.scheme).toBe('dark');
+        expect(document.documentElement).toHaveClass('dark');
+        expect(document.documentElement).not.toHaveClass('obsidian');
+
+        act(() => result.current.setScheme('obsidian'));
+        expect(result.current.scheme).toBe('obsidian');
+        expect(document.documentElement).toHaveClass('obsidian');
+        expect(document.documentElement).not.toHaveClass('dark');
     });
 });

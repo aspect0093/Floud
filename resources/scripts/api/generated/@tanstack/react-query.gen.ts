@@ -430,7 +430,7 @@ export const adminListThemesQueryKey = (options?: Options<AdminListThemesData>) 
 /**
  * List themes
  *
- * Returns the built-in classic theme and every installed theme, with the active one and whether each can be activated.
+ * Returns the built-in Obsidian Blue theme and every installed theme, with the active one and whether each can be activated.
  */
 export const adminListThemesOptions = (options?: Options<AdminListThemesData>) => queryOptions<AdminListThemesResponse, AxiosError<AdminListThemesError>, AdminListThemesResponse, ReturnType<typeof adminListThemesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -450,7 +450,7 @@ export const adminGetThemeSettingsQueryKey = (options: Options<AdminGetThemeSett
 /**
  * Get theme settings
  *
- * Returns the settings a theme declares, with their current values. Classic has none.
+ * Returns the settings a theme declares, with their current values. Obsidian Blue has none.
  */
 export const adminGetThemeSettingsOptions = (options: Options<AdminGetThemeSettingsData>) => queryOptions<AdminGetThemeSettingsResponse, AxiosError<AdminGetThemeSettingsError>, AdminGetThemeSettingsResponse, ReturnType<typeof adminGetThemeSettingsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

@@ -9,7 +9,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Pterodactyl\Services\Themes\ThemeRepository;
 
-#[Description('Make the built-in classic theme active again.')]
+#[Description('Make the built-in Obsidian Blue theme active again.')]
 #[Signature('p:theme:reset')]
 class ResetCommand extends Command
 {
@@ -17,7 +17,7 @@ class ResetCommand extends Command
     {
         $themes->setActive(ThemeRepository::CLASSIC);
 
-        $this->components->info('The panel is back on the classic theme.');
+        $this->components->info('The panel is back on the Obsidian Blue theme.');
 
         return self::SUCCESS;
     }

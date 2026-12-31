@@ -96,7 +96,7 @@ function applyScheme(chosen: ThemeSchemePreference): void {
     const resolved = chosen === 'system' ? deviceScheme() : chosen;
     const next = schemes.includes(resolved) ? resolved : (schemes[0] ?? 'dark');
 
-    document.documentElement.classList.remove('dark', 'light');
+    document.documentElement.classList.remove('dark', 'light', 'obsidian');
     document.documentElement.classList.add(next);
     scheme = next;
     for (const listener of listeners) {

@@ -262,7 +262,7 @@ function ViewBody({ definition, model, inputs, className, children }: BodyProps 
             layers={layers}
             placeholder={placeholder}
             frame={{ model, inputs, className, children }}
-            // Classic renders every slot of a view; layers above it decide for themselves.
+            // The built-in theme renders every slot of a view; layers above it decide for themselves.
             watcher={
                 owners && definition.slots?.length ? (
                     <SlotWatcher view={definition.name} owners={owners} slots={definition.slots} />

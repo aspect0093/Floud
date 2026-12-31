@@ -41,7 +41,7 @@ use Pterodactyl\Services\Themes\ThemeSetting;
 #[ResponseField('attributes.author', nullable: true)]
 #[ResponseField('attributes.icon', nullable: true)]
 #[ResponseField('attributes.icon_url', nullable: true)]
-#[ResponseField('attributes.extends', 'string', 'The theme this one is built on; null for the built-in classic theme.', nullable: true)]
+#[ResponseField('attributes.extends', 'string', 'The theme this one is built on; null for the built-in Obsidian Blue theme.', nullable: true)]
 #[ResponseField('attributes.problem', 'string', 'Why the theme cannot be activated right now.', nullable: true)]
 #[ResponseField('meta.preview', 'string', 'The theme the signed-in administrator is previewing in this session.', nullable: true)]
 class ThemeController extends AdminApiController
@@ -90,8 +90,8 @@ class ThemeController extends AdminApiController
         ]],
     ];
 
-    #[Endpoint('List themes', 'Returns the built-in classic theme and every installed theme, with the active one and whether each can be activated.')]
-    #[ScribeResponse(['object' => 'list', 'data' => [self::THEME_EXAMPLE], 'meta' => ['active' => 'aurora', 'preview' => null, 'safe_mode' => false]], description: 'Themes returned.')]
+    #[Endpoint('List themes', 'Returns the built-in Obsidian Blue theme and every installed theme, with the active one and whether each can be activated.')]
+    #[ScribeResponse(['object' => 'list', 'data' => [self::THEME_EXAMPLE], 'meta' => ['active' => 'aurora', 'preview' => null]], description: 'Themes returned.')]
     public function index(GetThemesRequest $request, ThemeRepository $themes, ExtensionRepository $extensions, ExtensionAssetPublisher $assets): ApiResourceCollection
     {
         $items = [$this->item($request, $themes, $extensions, $assets, null)];
@@ -102,11 +102,10 @@ class ThemeController extends AdminApiController
         return ThemeResource::collection($items)->withMeta([
             'active' => $themes->active(),
             'preview' => $this->previewing($request),
-            'safe_mode' => $request->hasSession() && $request->session()->get(ThemeResolver::SAFE_MODE) === true,
         ]);
     }
 
-    #[Endpoint('Activate theme', 'Makes an installed, enabled theme the one every visitor sees. Activating "classic" resets the panel.')]
+    #[Endpoint('Activate theme', 'Makes an installed, enabled theme the one every visitor sees. Activating the built-in theme resets the panel.')]
     #[ScribeResponse(self::THEME_EXAMPLE, description: 'Theme activated.')]
     public function activate(UpdateThemeRequest $request, ActivatesThemes $activates, ThemeRepository $themes, ExtensionRepository $extensions, ExtensionAssetPublisher $assets, string $theme): ThemeResource
     {
@@ -140,7 +139,7 @@ class ThemeController extends AdminApiController
         return $this->returnNoContent();
     }
 
-    #[Endpoint('Get theme settings', 'Returns the settings a theme declares, with their current values. Classic has none.')]
+    #[Endpoint('Get theme settings', 'Returns the settings a theme declares, with their current values. Obsidian Blue has none.')]
     #[ScribeResponse(self::SETTING_LIST_EXAMPLE, description: 'Settings returned.')]
     public function settings(GetThemesRequest $request, ThemeRepository $themes, string $theme): ApiResourceCollection
     {
@@ -153,7 +152,7 @@ class ThemeController extends AdminApiController
     public function updateSettings(UpdateThemeSettingsRequest $request, UpdatesExtensionSettings $updates, ThemeRepository $themes, string $theme): ApiResourceCollection
     {
         $manifest = $this->theme($themes, $theme);
-        abort_if(! $manifest instanceof ExtensionManifest, Response::HTTP_NOT_FOUND, 'The classic theme has no settings.');
+        abort_if(! $manifest instanceof ExtensionManifest, Response::HTTP_NOT_FOUND, 'The Obsidian Blue theme has no settings.');
         $definition = $themes->settings($manifest);
         $settings = $request->settings($definition);
         $updates->update($definition, $settings);
@@ -189,7 +188,7 @@ class ThemeController extends AdminApiController
         return $this->settingList($themes, $manifest);
     }
 
-    /** The installed theme, null for classic; any other id is not found. */
+    /** The installed theme, null for the built-in Obsidian Blue theme; any other id is not found. */
     private function theme(ThemeRepository $themes, string $id): ?ExtensionManifest
     {
         if ($id === ThemeRepository::CLASSIC) {
