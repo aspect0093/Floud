@@ -55,10 +55,9 @@ impl UserRepository for SqlUserRepository {
 
     async fn create(&self, input: &NewUser) -> AppResult<User> {
         let uuid = Uuid::new_v4();
-        let row = sqlx::query(
+        sqlx::query(
             "INSERT INTO users (uuid, username, email, name_first, name_last, password, language, root_admin)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-             RETURNING id, uuid, external_id, username, email, name_first, name_last, password, language, use_totp, root_admin, created_at, updated_at",
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(uuid.to_string())
         .bind(&input.username)
@@ -68,10 +67,12 @@ impl UserRepository for SqlUserRepository {
         .bind(&input.password)
         .bind(input.language.as_deref().unwrap_or("en"))
         .bind(input.root_admin.unwrap_or(false))
-        .fetch_one(&self.pool)
+        .execute(&self.pool)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;
-        Ok(row_to_user(&row))
+        self.find_by_uuid(&uuid.to_string())
+            .await?
+            .ok_or_else(|| AppError::Database("user create failed to return row".into()))
     }
 
     async fn update_password(&self, id: &str, hash: &str) -> AppResult<()> {

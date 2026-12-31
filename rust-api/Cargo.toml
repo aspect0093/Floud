@@ -23,6 +23,7 @@ uuid = { version = "1", features = ["v4"] }
 # Databases
 sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "postgres", "mysql", "sqlite", "json", "uuid"] }
 mongodb = { version = "2.8", features = ["tokio-rustls-rustls"] }
+bson = "2.8"
 redis = { version = "0.24", features = ["tokio-comp", "json"] }
 
 # Auth (JWT, replaces Laravel Sanctum)
@@ -30,6 +31,9 @@ jsonwebtoken = "9"
 
 # Validation
 validator = { version = "0.17", features = ["derive"] }
+
+# Password hashing (bcrypt, mirrors Laravel's hashed passwords)
+bcrypt = "0.15"
 
 # Async traits (repository trait objects)
 async-trait = "0.1"

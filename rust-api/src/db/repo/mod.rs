@@ -1,5 +1,11 @@
 use crate::error::AppResult;
-use crate::models::{NewUser, Server, User};
+use crate::models::{ApiKey, NewApiKey, NewUser, NewServer, Server, User};
+
+pub mod cache;
+pub mod mongo_server;
+pub mod mongo_user;
+pub mod server;
+pub mod user;
 
 /// Core repository contract. Handlers program against these traits, so the same handler
 /// code works whether the backend is SQL (sqlx) or MongoDB. Redis caching is orthogonal
@@ -18,15 +24,15 @@ pub trait ServerRepository: Send + Sync {
     fn find_by_id(&self, id: &str) -> AppResult<Option<Server>>;
     fn find_by_uuid(&self, uuid: &str) -> AppResult<Option<Server>>;
     fn find_by_owner(&self, owner_id: &str) -> AppResult<Vec<Server>>;
-    fn create(&self, input: &crate::models::NewServer) -> AppResult<Server>;
+    fn create(&self, input: &NewServer) -> AppResult<Server>;
     fn update_status(&self, id: &str, status: &str) -> AppResult<()>;
     fn delete(&self, id: &str) -> AppResult<()>;
 }
 
 pub trait ApiKeyRepository: Send + Sync {
-    fn find_by_token_hash(&self, hash: &str) -> AppResult<Option<crate::models::ApiKey>>;
-    fn find_by_user(&self, user_id: &str) -> AppResult<Vec<crate::models::ApiKey>>;
-    fn create(&self, input: &crate::models::NewApiKey) -> AppResult<crate::models::ApiKey>;
+    fn find_by_token_hash(&self, hash: &str) -> AppResult<Option<ApiKey>>;
+    fn find_by_user(&self, user_id: &str) -> AppResult<Vec<ApiKey>>;
+    fn create(&self, input: &NewApiKey) -> AppResult<ApiKey>;
     fn delete(&self, id: &str) -> AppResult<()>;
 }
 
