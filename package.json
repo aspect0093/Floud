@@ -99,7 +99,7 @@
         "api:refresh": "APP_URL=http://localhost PTERODACTYL_EXTENSIONS_ENABLED=false composer docs:openapi:verify && npm run api:generate",
         "api:check": "npm run sdk:check && npm run tsc && npm run lint",
         "dev": "vite",
-        "watch": "vite build --watch",
+        "watch": "node scripts/watch-assets.mjs",
         "prebuild": "npm run sdk:generate",
         "build": "vite build",
         "postbuild": "node scripts/check-extension-runtime.mjs",
