@@ -1,4 +1,4 @@
-import { Layers, LogOut, Moon, Sun, UserCog } from 'lucide-react';
+import { Layers, LogOut, Moon, UserCog } from 'lucide-react';
 import { Avatar, DropdownMenu, Icon, PanelLink, SpinnerOverlay, Tooltip } from '@/sdk';
 import { Main, Slot, View, type AppLayoutLink, type AppLayoutModel, type ViewProps } from '@/sdk/theme';
 
@@ -37,7 +37,7 @@ function SchemeMenu({
             triggerClassName={navItemClass}
             triggerContent={
                 <>
-                    <Icon icon={model.scheme === 'light' ? Sun : Moon} aria-hidden />
+                    <Icon icon={Moon} aria-hidden />
                     <span className='sr-only'>Color scheme</span>
                 </>
             }

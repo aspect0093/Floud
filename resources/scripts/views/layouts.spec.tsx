@@ -135,7 +135,7 @@ describe('layout.app', () => {
 
     it('switches the scheme of the live page without a reload', async () => {
         (window as Window & { SiteConfiguration?: unknown }).SiteConfiguration = {
-            theme: { scheme: 'dark', schemes: ['dark', 'light'] },
+            theme: { scheme: 'obsidian', schemes: ['obsidian'] },
         };
         document.documentElement.className = 'dark';
 

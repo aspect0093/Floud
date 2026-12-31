@@ -14,7 +14,7 @@ final readonly class ThemeDefinition
     /** Written by the SDK's defineThemeConfig: the themes its stylesheet was built over. */
     public const string BUILD_INFO = 'dist/theme.json';
 
-    public const array SCHEMES = ['dark', 'light', 'obsidian'];
+    public const array SCHEMES = ['obsidian'];
 
     /**
      * @param  list<'dark'|'light'|'obsidian'>|null  $schemes  null inherits the parent's

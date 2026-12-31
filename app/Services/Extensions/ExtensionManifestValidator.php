@@ -161,7 +161,7 @@ class ExtensionManifestValidator
             'theme' => ['sometimes', 'prohibited_unless:type,theme', 'array:extends,stylesheet,schemes,settings'],
             'theme.extends' => ['sometimes', 'string', 'regex:'.ExtensionManifest::ID_REGEX],
             'theme.stylesheet' => ['sometimes', 'nullable', 'string', Rule::in([ThemeDefinition::STYLESHEET])],
-            'theme.schemes' => ['sometimes', 'array', 'list', 'min:1', 'max:3'],
+            'theme.schemes' => ['sometimes', 'array', 'list', 'min:1', 'max:1'],
             'theme.schemes.*' => ['required', 'string', 'distinct:strict', Rule::in(ThemeDefinition::SCHEMES)],
             'theme.settings' => ['sometimes', 'array', $this->keyedBy(ThemeSetting::KEY_REGEX, 'Theme setting names must match '.ThemeSetting::KEY_REGEX.'.')],
             'theme.settings.*' => ['required', 'array:type,label,default,help,tab,token,attribute,options,min,max,step,unit,maxLength'],

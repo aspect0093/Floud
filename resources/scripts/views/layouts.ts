@@ -301,7 +301,7 @@ const logo: LayoutBrand = { ...brand, logoUrl: '/favicons/android-chrome-192x192
 
 const appLayoutFixture = (
     rootAdmin: boolean,
-    schemes: readonly ThemeScheme[] = ['dark'],
+    schemes: readonly ThemeScheme[] = ['obsidian'],
     area: AppArea = DASHBOARD
 ): AppLayoutModel => ({
     brand,
@@ -314,8 +314,8 @@ const appLayoutFixture = (
         avatar: null,
         rootAdmin,
     },
-    scheme: schemes[0] ?? 'dark',
-    preference: schemes[0] ?? 'dark',
+    scheme: schemes[0] ?? 'obsidian',
+    preference: schemes[0] ?? 'obsidian',
     schemes,
     setScheme: schemes.length > 1 ? noop : null,
     signOut: noop,
@@ -434,7 +434,7 @@ implementViews({
         fixtures: {
             user: () => appLayoutFixture(false),
             admin: () => appLayoutFixture(true),
-            schemes: () => appLayoutFixture(false, ['dark', 'light']),
+            schemes: () => appLayoutFixture(false, ['obsidian']),
             logo: () => ({ ...appLayoutFixture(false), brand: logo }),
             accountArea: () => appLayoutFixture(false, ['dark'], { kind: 'account', nav: accountNav() }),
             serverArea: () => appLayoutFixture(false, ['dark'], { kind: 'server', ...serverLayoutFixture() }),

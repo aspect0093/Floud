@@ -89,7 +89,7 @@ function currentPreference(): ThemeSchemePreference {
 
 const prefersLight = () => matchMedia('(prefers-color-scheme: light)');
 
-const deviceScheme = (): ThemeScheme => (prefersLight().matches ? 'light' : 'dark');
+const deviceScheme = (): ThemeScheme => 'obsidian';
 
 function applyScheme(chosen: ThemeSchemePreference): void {
     const { schemes } = getBootstrapTheme();

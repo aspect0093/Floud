@@ -148,35 +148,28 @@ describe('bootTheme', () => {
 
 describe('useTheme', () => {
     it('stores the scheme preference and swaps the html class', async () => {
-        configure({ scheme: 'dark', schemes: ['dark', 'light'] });
+        configure({ scheme: 'obsidian', schemes: ['obsidian'] });
         const { renderHook } = await import('@testing-library/react');
         const { result } = renderHook(() => theme.useTheme());
 
-        expect(result.current).toMatchObject({ id: 'classic', scheme: 'dark', schemes: ['dark', 'light'] });
-        act(() => result.current.setScheme('light'));
+        expect(result.current).toMatchObject({ id: 'classic', scheme: 'obsidian', schemes: ['obsidian'] });
+        act(() => result.current.setScheme('obsidian'));
 
-        expect(result.current.scheme).toBe('light');
-        expect(document.documentElement).toHaveClass('light');
-        expect(document.documentElement).not.toHaveClass('dark');
-        expect(document.cookie).toContain('pterodactyl_scheme=light');
+        expect(result.current.scheme).toBe('obsidian');
+        expect(document.documentElement).toHaveClass('obsidian');
+        expect(document.cookie).toContain('pterodactyl_scheme=obsidian');
     });
 
     it('switches from Obsidian Blue to Dark and back without leaving the old class', async () => {
-        configure({ scheme: 'obsidian', schemes: ['obsidian', 'dark'] });
+        configure({ scheme: 'obsidian', schemes: ['obsidian'] });
         const { renderHook } = await import('@testing-library/react');
         const { result } = renderHook(() => theme.useTheme());
 
         act(() => result.current.setScheme('obsidian'));
         expect(document.documentElement).toHaveClass('obsidian');
-
-        act(() => result.current.setScheme('dark'));
-        expect(result.current.scheme).toBe('dark');
-        expect(document.documentElement).toHaveClass('dark');
-        expect(document.documentElement).not.toHaveClass('obsidian');
 
         act(() => result.current.setScheme('obsidian'));
         expect(result.current.scheme).toBe('obsidian');
         expect(document.documentElement).toHaveClass('obsidian');
-        expect(document.documentElement).not.toHaveClass('dark');
     });
 });

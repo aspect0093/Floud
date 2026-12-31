@@ -25,7 +25,7 @@ class ThemeRepository
      * Obsidian Blue's light tokens are unaudited, so the built-in theme offers two dark schemes:
      * Obsidian Blue (the default) and the original dark.
      */
-    public const array CLASSIC_SCHEMES = ['obsidian', 'dark'];
+    public const array CLASSIC_SCHEMES = ['obsidian'];
 
     /** The `settings` row naming the active theme; without it Obsidian Blue is active. */
     public const string SETTING = 'pterodactyl:theme';
