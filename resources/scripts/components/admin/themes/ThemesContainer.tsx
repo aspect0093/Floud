@@ -60,7 +60,6 @@ function ThemeCard({ theme }: { theme: AdminTheme }) {
     const preview = usePreviewAdminTheme();
     const usable = theme.problem === null;
     const subtitle = [
-        theme.version && `v${theme.version}`,
         theme.author && `by ${theme.author}`,
         theme.builtin ? null : theme.id,
     ]

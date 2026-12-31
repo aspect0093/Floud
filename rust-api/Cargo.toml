@@ -22,7 +22,7 @@ uuid = { version = "1", features = ["v4"] }
 
 # Databases
 sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "postgres", "mysql", "sqlite", "json", "uuid"] }
-mongodb = { version = "2.8", features = ["tokio-rustls-rustls"] }
+mongodb = { version = "2.8", features = ["tokio-runtime"] }
 bson = "2.8"
 redis = { version = "0.24", features = ["tokio-comp", "json"] }
 
@@ -40,9 +40,6 @@ async-trait = "0.1"
 
 # Errors
 thiserror = "1"
-
-# Environment
-dotenvy = "0.16"
 
 # CLI args / config
 chrono = { version = "0.4", features = ["serde"] }
