@@ -77,8 +77,8 @@ export interface SkinBinding<N extends PrimitiveName> {
 /** Types a skin by the parts and state of the primitive `name`. */
 export declare function skin<N extends PrimitiveName>(_name: N, definition: Skin<N>): Skin<N>;
 /**
- * Adds a skin layer. Classic is registered first, then each theme of the chain parent first; a layer
- * registered again keeps classic first and moves to the top otherwise.
+ * Adds a skin layer. The built-in theme is registered first, then each theme of the chain parent first; a layer
+ * registered again keeps the built-in theme first and moves to the top otherwise.
  */
 export declare function registerSkins(layerId: string, skins: ThemeSkins): void;
 /** Drops every layer but classic; used when a theme fails to boot. */

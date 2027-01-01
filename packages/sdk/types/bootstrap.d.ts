@@ -3,7 +3,7 @@ import type { UserData } from "./api/account/types.js";
 import type { SiteSettings } from "./api/settings/types.js";
 import type { DevelopmentPayload } from "./extensions/development.js";
 import type { SiteExtensionEntry } from "./extensions/registry.js";
-export type ThemeScheme = 'dark' | 'light';
+export type ThemeScheme = 'obsidian';
 export type ThemeSettingValue = string | number | boolean | null;
 /** The active theme as the server renders it; `classic` with an empty chain when none is active. */
 export interface ThemeBootstrap {
@@ -18,7 +18,6 @@ export interface ThemeBootstrap {
     settings: Record<string, ThemeSettingValue>;
     scheme: ThemeScheme;
     schemes: ThemeScheme[];
-    safeMode: boolean;
     preview: boolean;
 }
 export declare const getBootstrapUser: () => UserData | undefined;

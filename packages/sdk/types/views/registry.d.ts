@@ -103,11 +103,11 @@ export declare function getViewDefinitions(): readonly ViewDefinition[];
 export declare function useViewDefinition(name: string): ViewDefinition | undefined;
 /** A function component, or a memo, forwardRef or lazy wrapper of one. */
 export declare function isViewComponent<T>(value: T): value is T & JSXElementConstructor<never>;
-/** Classic is registered once at boot; theme layers stack in chain order, parent first. */
+/** The built-in theme is registered once at boot; theme layers stack in chain order, parent first. */
 export declare function registerViewLayer(id: string, source: 'classic' | 'theme', views: ThemeViews): void;
-/** Drops every theme layer, leaving classic; used when a theme fails to boot. */
+/** Drops every theme layer, leaving the built-in theme; used when a theme fails to boot. */
 export declare function clearThemeLayers(): void;
-/** Classic, then the theme chain; extension overrides come from the view session. */
+/** The built-in theme, then the theme chain; extension overrides come from the view session. */
 export declare function getViewChain(name: string): readonly ViewLayer[];
 export declare function useViewChain(name: string): readonly ViewLayer[];
 export {};

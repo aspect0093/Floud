@@ -1,43 +1,68 @@
-use crate::{api::router, db::connect, state::AppState};
-use axum::{extract::Host, routing::get, Router};
+use rust_api::cache::Cache;
+use rust_api::{api::router, config::Config, db::Database, state::AppState};
 use std::net::SocketAddr;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
 async fn main() {
-    // Initialize structured logging (RUST_LOG controls verbosity, e.g. RUST_LOG=debug).
+    dotenvy::dotenv().ok();
     tracing_subscriber::registry()
         .with(tracing_subscriber::EnvFilter::new(
-            std::env::var("RUST_LOG").unwrap_or_else(|_| "rust_api=info,tower_http=info".into()),
+            std::env::var("RUST_LOG").unwrap_or_else(|_| "rust_api=info".into()),
         ))
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    let config = match crate::config::Config::from_env() {
-        Ok(c) => std::sync::Arc::new(c),
-        Err(e) => {
-            tracing::error!("failed to load config: {e}");
+    let config = match Config::from_env() {
+        Ok(config) => std::sync::Arc::new(config),
+        Err(error) => {
+            eprintln!("failed to load config: {error}");
             std::process::exit(1);
         }
     };
 
-    let state = match connect(config.clone()).await {
-        Ok(s) => s,
-        Err(e) => {
-            tracing::error!("failed to establish database connections: {e}");
+    let db = match Database::connect(&config).await {
+        Ok(db) => db,
+        Err(error) => {
+            eprintln!("failed to connect to database: {error}");
             std::process::exit(1);
         }
     };
-
-    let app = router(state);
+    if let Err(error) = db.ensure_auth_storage().await {
+        eprintln!("failed to prepare auth storage: {error}");
+        std::process::exit(1);
+    }
+    let cache = match Cache::connect(&config).await {
+        Ok(cache) => cache,
+        Err(error) => {
+            eprintln!("failed to start cache layer: {error}");
+            std::process::exit(1);
+        }
+    };
+    tracing::info!(
+        database_driver = db.backend_name(),
+        cache_layer = cache.layer_name(),
+        cache_ttl_seconds = config.cache_ttl_seconds,
+        port = config.port,
+        "rust-api ready"
+    );
 
     let addr: SocketAddr = format!("{}:{}", config.host, config.port)
         .parse()
         .expect("invalid HOST/PORT config");
+    let listener = tokio::net::TcpListener::bind(addr)
+        .await
+        .expect("failed to bind address");
 
     tracing::info!("rust-api listening on http://{addr}");
-    tracing::info!("routes: GET/POST /auth/*, /client/*, /application/*");
-
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(
+        listener,
+        router(AppState {
+            db,
+            config: config.clone(),
+            cache,
+        }),
+    )
+    .await
+    .expect("server error");
 }

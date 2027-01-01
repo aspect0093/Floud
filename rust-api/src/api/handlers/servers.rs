@@ -1,300 +1,145 @@
-use crate::auth::AuthUser;
-use crate::db::repo::ServerRepository;
-use crate::error::{AppError, AppResult};
-use crate::models::{NewServer, ServerResource};
+use crate::api::handlers::{client_server_json, json_object, load_server_view, user_permissions_on};
+use crate::auth::ClientAuth;
+use crate::crypto::decrypt_laravel;
+use crate::error::{ApiError, ApiResult};
+use crate::models::ServerRow;
 use crate::state::AppState;
-use axum::{
-    extract::{Path, State},
-    http::StatusCode,
-    response::Json,
-};
-use serde::Deserialize;
-use validator::Validate;
+use axum::extract::rejection::JsonRejection;
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use axum::Json;
+use serde_json::{json, Value};
+use std::time::Duration;
 
-/// GET /api/application/servers/{id}   and   GET /api/client/servers/{server}
-pub async fn view(
+pub async fn find_accessible_server(
+    state: &AppState,
+    auth: &ClientAuth,
+    identifier: &str,
+) -> ApiResult<ServerRow> {
+    let server = state.db.get_server_by_identifier(identifier)
+        .await?
+        .ok_or_else(|| ApiError::not_found("The requested server could not be found."))?;
+    if !state.db.is_server_accessible(&server, auth.0.user.id, auth.0.user.root_admin).await? {
+        return Err(ApiError::forbidden(
+            "You do not have permission to access this server.",
+        ));
+    }
+    Ok(server)
+}
+
+/// GET /api/client/servers/{server}
+pub async fn client_view(
     State(state): State<AppState>,
-    Path(server_id): Path<String>,
-    auth_user: AuthUser,
-) -> AppResult<Json<ServerResource>> {
-    let server = match state.db_driver {
-        crate::state::DbDriver::Sql => {
-            let repo = crate::db::repo::server::SqlServerRepository::new(
-                state.sql_pool.ok_or_else(|| AppError::Database("sql pool not configured".into()))?,
-            );
-            repo.find_by_id(&server_id).await?
-        }
-        crate::state::DbDriver::Mongo => {
-            let repo = crate::db::repo::mongo_server::MongoServerRepository::new(
-                state.mongo.ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
-                state.config.mongodb_database.clone(),
-            );
-            repo.find_by_id(&server_id).await?
-        }
-    };
-    let server = server.ok_or_else(|| AppError::NotFound(format!("server {server_id} not found")))?;
+    auth: ClientAuth,
+    Path(identifier): Path<String>,
+) -> ApiResult<Json<Value>> {
+    let server = find_accessible_server(&state, &auth, &identifier).await?;
+    let view = load_server_view(&state, &auth.0, &server).await?;
+    let permissions = user_permissions_on(&state, &auth.0, &server).await?;
+    let mut body = client_server_json(&state, &auth.0, &server, &view);
+    if let Some(map) = body.as_object_mut() {
+        map.insert(
+            "meta".into(),
+            json!({
+                "is_server_owner": auth.0.user.id == server.owner_id,
+                "user_permissions": permissions,
+            }),
+        );
+    }
+    Ok(Json(body))
+}
 
-    // Mirror the panel's ownership / access check.
-    if auth_user.0.root_admin || auth_user.0.id == server.owner_id {
-        Ok(Json(server_resource(&server, auth_user.0.id == server.owner_id)))
+async fn send_to_wings(
+    state: &AppState,
+    server: &ServerRow,
+    path: &str,
+    payload: Value,
+    offline_detail: &str,
+) -> ApiResult<()> {
+    let node_token = decrypt_laravel(&server.node_daemon_token, &state.config.app_key)
+        .map_err(|error| ApiError::internal(format!("node token decrypt failed: {error}")))?;
+    let url = format!(
+        "{}://{}:{}/api/servers/{}{}",
+        server.node_scheme, server.node_fqdn, server.node_listen, server.uuid, path
+    );
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(10))
+        .build()
+        .map_err(ApiError::internal)?;
+    let response = client
+        .post(&url)
+        .bearer_auth(format!("{}.{}", server.node_daemon_token_id, node_token))
+        .json(&payload)
+        .send()
+        .await
+        .map_err(|error| {
+            ApiError::bad_gateway(format!(
+                "Unable to connect to the server daemon: {error}"
+            ))
+        })?;
+    if response.status().is_success() {
+        Ok(())
+    } else if response.status().as_u16() == 502 {
+        Err(ApiError::bad_gateway(offline_detail))
     } else {
-        Err(AppError::Forbidden("you do not have access to this server".into()))
+        Err(ApiError::bad_gateway(format!(
+            "The server daemon responded with HTTP {}.",
+            response.status().as_u16()
+        )))
     }
 }
 
-/// POST /api/application/servers   (mirrors Application\Servers\ServerController::store + CreateServer action)
-pub async fn create(
-    State(state): State<AppState>,
-    auth_user: AuthUser,
-    Json(payload): Json<CreateServerRequest>,
-) -> AppResult<Json<ServerResource>> {
-    payload.validate().map_err(|e| AppError::Validation(e.to_string()))?;
-
-    // Only root admins or the owning user may create (mirrors CreateServer policies).
-    if !auth_user.0.root_admin && auth_user.0.id != payload.owner_id {
-        return Err(AppError::Forbidden("cannot create servers for another user".into()));
-    }
-
-    let input = NewServer {
-        name: payload.name,
-        description: payload.description,
-        owner_id: payload.owner_id,
-        egg_id: payload.egg_id,
-        image: payload.image,
-        startup: payload.startup,
-        environment: payload.environment,
-        skip_scripts: payload.skip_scripts,
-        oom_disabled: payload.oom_disabled,
-        memory: payload.memory,
-        swap: payload.swap,
-        disk: payload.disk,
-        io: payload.io,
-        cpu: payload.cpu,
-        threads: payload.threads,
-        database_limit: payload.database_limit,
-        allocation_limit: payload.allocation_limit,
-        backup_limit: payload.backup_limit,
-        allocation_id: payload.allocation_id,
-        start_on_completion: payload.start_on_completion,
-    };
-
-    let server = match state.db_driver {
-        crate::state::DbDriver::Sql => {
-            let repo = crate::db::repo::server::SqlServerRepository::new(
-                state.sql_pool.ok_or_else(|| AppError::Database("sql pool not configured".into()))?,
-            );
-            repo.create(&input).await?
-        }
-        crate::state::DbDriver::Mongo => {
-            let repo = crate::db::repo::mongo_server::MongoServerRepository::new(
-                state.mongo.ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
-                state.config.mongodb_database.clone(),
-            );
-            repo.create(&input).await?
-        }
-    };
-
-    Ok(Json(server_resource(&server, true)))
-}
-
-/// DELETE /api/application/servers/{id}  and  /api/client/servers/{server}
-pub async fn delete(
-    State(state): State<AppState>,
-    Path(server_id): Path<String>,
-    auth_user: AuthUser,
-) -> AppResult<StatusCode> {
-    let server = match state.db_driver {
-        crate::state::DbDriver::Sql => {
-            let repo = crate::db::repo::server::SqlServerRepository::new(
-                state.sql_pool.ok_or_else(|| AppError::Database("sql pool not configured".into()))?,
-            );
-            repo.find_by_id(&server_id).await?
-        }
-        crate::state::DbDriver::Mongo => {
-            let repo = crate::db::repo::mongo_server::MongoServerRepository::new(
-                state.mongo.ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
-                state.config.mongodb_database.clone(),
-            );
-            repo.find_by_id(&server_id).await?
-        }
-    };
-    let server = server.ok_or_else(|| AppError::NotFound(format!("server {server_id} not found")))?;
-
-    if !auth_user.0.root_admin && auth_user.0.id != server.owner_id {
-        return Err(AppError::Forbidden("cannot delete this server".into()));
-    }
-
-    match state.db_driver {
-        crate::state::DbDriver::Sql => {
-            let repo = crate::db::repo::server::SqlServerRepository::new(
-                state.sql_pool.ok_or_else(|| AppError::Database("sql pool not configured".into()))?,
-            );
-            repo.delete(&server_id).await?
-        }
-        crate::state::DbDriver::Mongo => {
-            let repo = crate::db::repo::mongo_server::MongoServerRepository::new(
-                state.mongo.ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
-                state.config.mongodb_database.clone(),
-            );
-            repo.delete(&server_id).await?
-        }
-    }
-    Ok(StatusCode::NO_CONTENT)
-}
-
-#[derive(Deserialize)]
-pub struct PowerRequest {
-    pub signal: String, // start | stop | restart | kill
-}
-
-/// POST /servers/{server}/power  (mirrors SendServerPower action + PowerController)
+/// POST /api/client/servers/{server}/power
 pub async fn power(
     State(state): State<AppState>,
-    Path(server_id): Path<String>,
-    auth_user: AuthUser,
-    Json(payload): Json<PowerRequest>,
-) -> AppResult<Json<serde_json::Value>> {
-    let server = match state.db_driver {
-        crate::state::DbDriver::Sql => {
-            let repo = crate::db::repo::server::SqlServerRepository::new(
-                state.sql_pool.ok_or_else(|| AppError::Database("sql pool not configured".into()))?,
-            );
-            repo.find_by_id(&server_id).await?
-        }
-        crate::state::DbDriver::Mongo => {
-            let repo = crate::db::repo::mongo_server::MongoServerRepository::new(
-                state.mongo.ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
-                state.config.mongodb_database.clone(),
-            );
-            repo.find_by_id(&server_id).await?
-        }
-    };
-    let server = server.ok_or_else(|| AppError::NotFound(format!("server {server_id} not found")))?;
-
-    if !auth_user.0.root_admin && auth_user.0.id != server.owner_id {
-        return Err(AppError::Forbidden("cannot control this server".into()));
+    auth: ClientAuth,
+    Path(identifier): Path<String>,
+    payload: Result<Json<Value>, JsonRejection>,
+) -> ApiResult<Response> {
+    let server = find_accessible_server(&state, &auth, &identifier).await?;
+    let body = json_object(payload)?;
+    let signal = body
+        .get("signal")
+        .and_then(|value| value.as_str())
+        .map(|value| value.trim().to_string())
+        .ok_or_else(|| ApiError::validation("The signal field is required."))?;
+    if !matches!(signal.as_str(), "start" | "stop" | "restart" | "kill") {
+        return Err(ApiError::validation("The selected signal is invalid."));
     }
-
-    let valid = matches!(payload.signal.as_str(), "start" | "stop" | "restart" | "kill");
-    if !valid {
-        return Err(AppError::Validation(format!("invalid power signal: {}", payload.signal)));
-    }
-
-    // Mirror the panel's SendServerPower: update status then signal the daemon.
-    let next_status = match payload.signal.as_str() {
-        "start" => "running",
-        "stop" => "offline",
-        "restart" => "running",
-        _ => "offline",
-    };
-    match state.db_driver {
-        crate::state::DbDriver::Sql => {
-            let repo = crate::db::repo::server::SqlServerRepository::new(
-                state.sql_pool.ok_or_else(|| AppError::Database("sql pool not configured".into()))?,
-            );
-            repo.update_status(&server_id, next_status).await?
-        }
-        crate::state::DbDriver::Mongo => {
-            let repo = crate::db::repo::mongo_server::MongoServerRepository::new(
-                state.mongo.ok_or_else(|| AppError::MongoDb("mongo client not configured".into()))?,
-                state.config.mongodb_database.clone(),
-            );
-            repo.update_status(&server_id, next_status).await?
-        }
-    }
-
-    Ok(Json(serde_json::json!({
-        "message": format!("power signal '{}' sent to server {}", payload.signal, server_id),
-        "server": server_id,
-        "status": next_status,
-    })))
+    send_to_wings(
+        &state,
+        &server,
+        "/power",
+        json!({ "signal": signal }),
+        "Server must be online in order to send commands.",
+    )
+    .await?;
+    Ok(StatusCode::NO_CONTENT.into_response())
 }
 
-#[derive(Deserialize)]
-pub struct CommandRequest {
-    pub command: String,
-}
-
-/// POST /servers/{server}/command  (mirrors SendServerCommand action + CommandController)
+/// POST /api/client/servers/{server}/command
 pub async fn command(
-    State(_state): State<AppState>,
-    Path(server_id): Path<String>,
-    auth_user: AuthUser,
-    Json(payload): Json<CommandRequest>,
-) -> AppResult<Json<serde_json::Value>> {
-    // Access check mirrors ResourceBelongsToServer middleware.
-    let _ = auth_user;
-    if payload.command.trim().is_empty() {
-        return Err(AppError::Validation("command must not be empty".into()));
-    }
-    Ok(Json(serde_json::json!({
-        "message": format!("command queued for server {server_id}"),
-        "command": payload.command,
-    })))
-}
-
-#[derive(Deserialize, Validate)]
-pub struct CreateServerRequest {
-    #[validate(length(min = 1, max = 191))]
-    pub name: String,
-    pub description: Option<String>,
-    pub owner_id: i64,
-    pub egg_id: i64,
-    #[validate(length(min = 1, max = 191))]
-    pub image: String,
-    pub startup: String,
-    pub environment: Option<serde_json::Value>,
-    pub skip_scripts: Option<bool>,
-    pub oom_disabled: Option<bool>,
-    pub memory: i64,
-    pub swap: i64,
-    pub disk: i64,
-    pub io: i64,
-    pub cpu: i64,
-    pub threads: Option<String>,
-    pub database_limit: Option<i64>,
-    pub allocation_limit: Option<i64>,
-    pub backup_limit: Option<i64>,
-    pub allocation_id: i64,
-    pub start_on_completion: Option<bool>,
-}
-
-fn server_resource(server: &crate::models::Server, is_owner: bool) -> ServerResource {
-    ServerResource {
-        server_owner: is_owner,
-        identifier: format!("serv_{}", server.uuid),
-        deprecated_uuid_short: Some(server.uuid_short.clone()),
-        server_identifier: server.uuid_short.clone(),
-        internal_id: server.id,
-        uuid: server.uuid.to_string(),
-        name: server.name.clone(),
-        node: None,
-        is_node_under_maintenance: false,
-        upload_size: None,
-        sftp_details: None,
-        description: server.description.clone(),
-        limits: crate::models::ServerLimits {
-            memory: server.memory,
-            swap: server.swap,
-            disk: server.disk,
-            io: server.io,
-            cpu: server.cpu,
-            threads: server.threads.clone(),
-            oom_disabled: server.oom_disabled,
-        },
-        invocation: None,
-        docker_image: server.image.clone(),
-        egg_features: Vec::new(),
-        egg_tags: Vec::new(),
-        feature_limits: crate::models::FeatureLimits {
-            databases: server.database_limit,
-            allocations: server.allocation_limit,
-            backups: server.backup_limit,
-        },
-        status: server.status.clone(),
-        is_suspended: server.is_suspended,
-        is_installing: server.status == "installing",
-        is_transferring: false,
-        skip_scripts: server.skip_scripts,
-    }
+    State(state): State<AppState>,
+    auth: ClientAuth,
+    Path(identifier): Path<String>,
+    payload: Result<Json<Value>, JsonRejection>,
+) -> ApiResult<Response> {
+    let server = find_accessible_server(&state, &auth, &identifier).await?;
+    let body = json_object(payload)?;
+    let command = body
+        .get("command")
+        .and_then(|value| value.as_str())
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| ApiError::validation("The command field is required."))?;
+    send_to_wings(
+        &state,
+        &server,
+        "/command",
+        json!({ "command": command }),
+        "Server must be online in order to send commands.",
+    )
+    .await?;
+    Ok(StatusCode::NO_CONTENT.into_response())
 }

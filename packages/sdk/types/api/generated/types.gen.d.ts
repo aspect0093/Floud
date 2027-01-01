@@ -682,7 +682,7 @@ export type AdminThemeAttributes = {
     active: boolean;
     previewing: boolean;
     /**
-     * The theme this one is built on; null for the built-in classic theme.
+     * The theme this one is built on; null for the built-in Obsidian Blue theme.
      */
     extends: string | null;
     settings_count: number;
@@ -697,7 +697,6 @@ export type AdminThemeListResponse = {
     meta?: {
         active: string;
         preview: string | null;
-        safe_mode: boolean;
     };
 };
 export type AdminThemeResource = {

@@ -156,7 +156,7 @@ hairlines instead.
     --shadow-lg: 0 0 0 1px var(--border);
 }
 
-/* The panel's schemes. Every p-*, m-*, gap-* and w-* class multiplies --spacing (Tailwind's is 0.25rem). */
+/* Both schemes. Every p-*, m-*, gap-* and w-* class multiplies --spacing (Tailwind's is 0.25rem). */
 :root {
     --radius: 0.75rem;
     --spacing: 0.225rem;
@@ -188,19 +188,6 @@ hairlines instead.
     --primary: oklch(0.62 0.17 50);
     --primary-foreground: oklch(0.99 0 0);
 }
-
-.obsidian {
-    --background: #000000;
-    --foreground: #FFFFFF;
-    --card: #0B0B0B;
-    --card-foreground: var(--foreground);
-    --popover: #151515;
-    --popover-foreground: var(--foreground);
-    --muted-foreground: #999999;
-    --border: #222222;
-    --primary: #258EFF;
-    --primary-foreground: #FFFFFF;
-}
 ```
 <!-- /sample -->
 
@@ -215,7 +202,7 @@ hairlines instead.
     "requires": { "panel": "^2.0.0-dev", "sdk": ">=2.0.0 <3.0" },
     "theme": {
         "stylesheet": "dist/theme.css",
-        "schemes": ["dark", "light", "obsidian"]
+        "schemes": ["dark", "light"]
     }
 }
 ```

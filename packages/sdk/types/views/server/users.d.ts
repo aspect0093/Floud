@@ -4,8 +4,8 @@ import { type PageStatusModel } from "../pageStatus.js";
 export interface SubuserSummary {
     readonly uuid: string;
     readonly email: string;
-    /** The user's avatar. */
-    readonly image: string;
+    /** The user's avatar; null draws the generated pattern. */
+    readonly avatar: string | null;
     readonly twoFactor: boolean;
     readonly permissions: readonly string[];
     /** Granted permissions besides connecting to the console. */

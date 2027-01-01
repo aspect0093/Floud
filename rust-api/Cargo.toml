@@ -4,51 +4,56 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-# Runtime
+# Runtime / HTTP
 tokio = { version = "1", features = ["full"] }
-
-# Web framework
 axum = "0.7"
-tower-http = { version = "0.5", features = ["cors", "timeout", "trace"] }
+tower-http = { version = "0.5", features = ["cors"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 # Serialization
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-
-# UUID
+chrono = { version = "0.4", features = ["serde"] }
+cron = "0.18"
+jiff = "1.2"
 uuid = { version = "1", features = ["v4"] }
 
-# Databases
-sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "postgres", "json", "uuid"] }
-mongodb = { version = "2.8", features = ["tokio-runtime"] }
-bson = "2.8"
-redis = { version = "0.24", features = ["tokio-comp", "json"] }
+# Databases: MySQL (same database as the Laravel panel) or MongoDB
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "mysql", "chrono"] }
+mongodb = { version = "2.8", features = ["bson-chrono-0_4"] }
+futures-util = "0.3"
 
-# Auth (JWT, replaces Laravel Sanctum)
-jsonwebtoken = "9"
+# Cache layers: in-process RAM, or optional Redis (CACHE_LAYER=redis)
+parking_lot = "0.12"
+redis = { version = "0.24", features = ["tokio-comp", "connection-manager"] }
 
-# Validation
-validator = { version = "0.17", features = ["derive"] }
-
-# Password hashing (bcrypt, mirrors Laravel's hashed passwords)
+# Auth: opaque `floud_` bearer tokens, bcrypt hashes shared with Laravel
 bcrypt = "0.15"
 
-# Async traits (repository trait objects)
-async-trait = "0.1"
+# Laravel-compatible API key decryption (AES-256-CBC + HMAC-SHA256) and helpers
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+hmac = "0.12"
+sha2 = "0.10"
+md-5 = "0.10"
+sha1 = "0.10"
+base64 = "0.22"
+rand = "0.8"
 
-# Errors
-thiserror = "1"
+# Wings daemon calls for power / command
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 
-# CLI args / config
-chrono = { version = "0.4", features = ["serde"] }
+# Misc
+dotenvy = "0.15"
 
 [profile.release]
 opt-level = 3
-lto = true
-codegen-units = 1
+lto = "thin"
+codegen-units = 16
 panic = "abort"
 
-[profile.dev]
+# The MongoDB driver is large; compiling it at lower effort keeps peak RAM low.
+[profile.release.package.mongodb]
 opt-level = 2
+codegen-units = 16
